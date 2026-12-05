@@ -5,11 +5,11 @@ locals {
 }
 
 data "http" "gateway_api" {
-  url = "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.1/standard-install.yaml"
+  url = "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml"
 
   lifecycle {
     postcondition {
-      condition     = sha256(self.response_body) == "24d931f22abd8e40c973264319ead7cfa09d0fb7716b7ab1ee2ff174cb063a73"
+      condition     = sha256(self.response_body) == "4e2602c4cbe1afbc394d86f4ac6522e1a5263b01133bba1e40a6d1a549e753a1"
       error_message = "The Gateway API standard manifests failed their checksum."
     }
   }

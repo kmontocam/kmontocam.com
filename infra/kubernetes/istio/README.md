@@ -107,7 +107,7 @@ The [K3s setup README](../README.md) covers the Pi boot settings and disk mounts
    is Ready and that the workloads, volumes, tunnel, and ingress still work.
    [K3s upgrades](https://docs.k3s.io/upgrades)
 4. On K3s 1.33 or later, verify that the Pi can pull the Istio images.
-   Apply `istio-system` first. It installs Gateway API v1.6.1, followed by the
+   Apply `istio-system` first. It installs Gateway API v1.7.0, followed by the
    Istio 1.32.1 base and control plane. Then apply `private-gateway`. Istio
    creates the Gateway Deployment and Service.
    [Istio support matrix](https://istio.io/latest/docs/releases/supported-releases/) ·
