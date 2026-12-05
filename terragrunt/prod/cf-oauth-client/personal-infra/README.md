@@ -2,7 +2,10 @@
 
 `kmontocam Infra` is the private client for local browser sign-in to the personal
 Cloudflare account. It uses PKCE and requests Cloudflare Tunnel Read and Write.
-The refresh grant uses `offline_access`.
+The refresh grant uses `offline_access`. Cloudflare inventory sign-ins can also
+request optional read scopes for the Zero Trust organization, Access apps and
+policies, DNS records, and Zero Trust settings. Namitia's sign-in continues to
+request the tunnel scopes.
 [Cloudflare OAuth client settings](https://developers.cloudflare.com/api/resources/iam/subresources/oauth_clients/methods/create/)
 
 This unit uses the Cloudflare API through the REST provider. Cloudflare provider
@@ -33,4 +36,3 @@ Pass the two IDs to `cloudflare-auth login --client-id ... --account-id ...` in
 Namitia. Select only the personal Cloudflare account when approving access.
 The unit calls the shared OAuth client module and keeps its existing S3
 state key. OpenTofu moves the existing client to `restful_resource.this`.
-Expect an address move with no change to the client.

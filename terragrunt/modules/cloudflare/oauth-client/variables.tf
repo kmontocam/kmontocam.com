@@ -20,6 +20,20 @@ variable "cloudflare_api_token" {
   ephemeral   = true
 }
 
+variable "optional_scopes" {
+  description = "Scopes the user may decline during OAuth consent."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for scope in var.optional_scopes :
+      contains(var.scopes, scope) && !contains(["openid", "offline", "offline_access"], scope)
+    ])
+    error_message = "Optional scopes must appear in scopes and exclude the protocol scopes."
+  }
+}
+
 variable "redirect_uris" {
   description = "Redirect URIs allowed for this OAuth client."
   type        = list(string)
