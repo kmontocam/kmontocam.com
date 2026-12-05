@@ -6,6 +6,8 @@ the `HTTPRoute`, API Service, and private Cloudflare tunnel configuration.
 
 ## Prepare the node
 
+The [K3s setup README](../README.md) covers the Pi boot settings and disk mounts.
+
 1. Verify that the node is Ready and record its K3s version, server options,
    datastore type, ingress classes, bound PVCs, and current workloads.
 2. Take the backup for the detected datastore and store the K3s server token
