@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="google-site-verification" content="TvF8p2Ztf8pbT-6atglpUmE24c1kOcI57XechGYvY1o" />
     <link href="/src/style.css" rel="stylesheet" />
-    <meta name="htmx-config" content='{"withCredentials": true, "selfRequestsOnly": false}' />
 
+    <meta name="robots" content="noindex" />
     <title>kmontocam</title>
 
     <link rel="mask-icon" href="/favicon.svg" />
@@ -13,11 +13,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180x180.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" type="image/png" href="/icons/favicon.png" />
-    <script type="module" src="../src/main.js">
-      /**
-       * Initialize HTMX with plugins and set up language switcher.
-       */
-    </script>
+    <script type="module" src="/src/main.js"></script>
 
     <meta name="description" content="Kevin Montoya's personal web page" />
     <meta name="author" content="Kevin Montoya" />
@@ -29,7 +25,6 @@
   </head>
   <body
     class="m-0 p-0 font-family-sans-serif text-base/normal bg-white text-black dark:bg-[#161616] dark:text-white min-h-screen"
-    hx-ext="path-params"
   >
     <header
       class="border-b top-0 bg-white dark:bg-[#202020] border-[#e4e4e4] dark:border-[#323232]"
@@ -38,7 +33,7 @@
         <a
           class="leading-0 text-inherit no-underline"
           href="#"
-          hx-on:click="toggleCollapsedMenu('toggle-menu');"
+          data-close-menu
         >
           <div class="inline-flex items-center gap-2"><%- kevinIcon %></div>
         </a>
@@ -61,9 +56,7 @@
                         <span class="font-mono font-bold block"> root </span>
                         <span
                           class="block"
-                          hx-get="%VITE_API_BASE_URL%/language"
-                          id="live-nav-pages-root"
-                          hx-trigger="load, switch-language from:body"
+                          data-i18n="live-nav-pages-root"
                         >
                           Me space
                         </span>
@@ -76,9 +69,7 @@
                         <span class="font-bold block"> live </span>
                         <span
                           class="block"
-                          hx-get="%VITE_API_BASE_URL%/language"
-                          id="live-nav-pages-live"
-                          hx-trigger="load, switch-language from:body"
+                          data-i18n="live-nav-pages-live"
                         >
                           This page
                         </span>
@@ -91,9 +82,7 @@
                         <span class="font-bold block"> mle </span>
                         <span
                           class="block"
-                          hx-get="%VITE_API_BASE_URL%/language"
-                          id="live-nav-pages-mle"
-                          hx-trigger="load, switch-language from:body"
+                          data-i18n="live-nav-pages-mle"
                         >
                           Guide on Machine Learning Engineering
                         </span>
@@ -105,57 +94,14 @@
             </ul>
           </div>
         </div>
-        <div
-          class="group hover:bg-[#f4f4f4] dark:hover:bg-[#363636] hidden sm:inline-flex items-center gap-2 box-border rounded-lg px-3 py-0 transition-colors duration-100 ease-in ml-auto hover:cursor-pointer"
+        <select
+          data-language
+          aria-label="Language"
+          class="ml-auto mr-3 rounded-lg bg-transparent px-2 py-1 text-sm dark:bg-[#202020]"
         >
-          <%- globeIcon %>
-          <span
-            hx-get="%VITE_API_BASE_URL%/language"
-            id="active-language-iso"
-            hx-trigger="load, switch-language from:body"
-          >
-            EN
-          </span>
-          <%- chevronDownIcon %> <%- chevronUpIcon %>
-          <ul
-            class="invisible bg-white absolute top-7 right-4 mt-4 text-right p-2 shadow-sm opacity-0 transition-opacity duration-200 ease-in-out group-hover:visible group-hover:opacity-[1] dark:bg-[#202020] rounded-lg"
-          >
-            <li
-              class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100 ease-in"
-              hx-post="%VITE_API_BASE_URL%/language/{code}"
-              hx-vals='{"code": "en"}'
-              hx-swap="none"
-              hx-trigger="click"
-              hx-on:click="changeDomLanguage('en-US'); toggleCollapsedMenu('toggle-menu');"
-            >
-              <span
-                hx-get="%VITE_API_BASE_URL%/language"
-                hx-swap="innerHTML"
-                id="switch-to-en"
-                hx-trigger="load, switch-language from:body"
-              >
-                English
-              </span>
-            </li>
-            <li
-              class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100"
-              hx-post="%VITE_API_BASE_URL%/language/{code}"
-              hx-vals='{"code": "es"}'
-              hx-swap="none"
-              hx-trigger="click"
-              hx-on:click="changeDomLanguage('es-LA'); toggleCollapsedMenu('toggle-menu');"
-            >
-              <span
-                hx-get="%VITE_API_BASE_URL%/language"
-                hx-swap="innerHTML"
-                id="switch-to-es"
-                hx-trigger="load, switch-language from:body"
-              >
-                Spanish
-              </span>
-            </li>
-          </ul>
-        </div>
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+        </select>
         <div class="flex sm:hidden">
           <label>
             <input type="checkbox" class="peer hidden" id="toggle-menu" />
@@ -165,8 +111,7 @@
               id="options-list"
             >
               <span
-                id="nav-collapsed-title-language"
-                hx-trigger="load, switch-language from:body"
+                data-i18n="mobile-nav-pages"
                 class="font-bold px-4"
               >
                 Pages
@@ -175,32 +120,26 @@
                 <a href="/">
                   <li
                     class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
-                    hx-trigger="load, switch-language from:body"
-                    hx-on:click="toggleCollapsedMenu('toggle-menu');"
+                    data-close-menu
                   >
                     <span class="font-mono font-bold block"> root </span>
                     <span
                       class="block"
-                      hx-get="%VITE_API_BASE_URL%/language"
-                      id="live-nav-pages-root"
-                      hx-trigger="load, switch-language from:body"
+                      data-i18n="live-nav-pages-root"
                     >
                       Me space
                     </span>
                   </li>
                 </a>
-                <a href="/live.html">
+                <a href="/live/">
                   <li
                     class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
-                    hx-trigger="load, switch-language from:body"
-                    hx-on:click="toggleCollapsedMenu('toggle-menu');"
+                    data-close-menu
                   >
                     <span class="font-bold block"> live </span>
                     <span
                       class="block"
-                      hx-get="%VITE_API_BASE_URL%/language"
-                      id="live-nav-pages-live"
-                      hx-trigger="load, switch-language from:body"
+                      data-i18n="live-nav-pages-live"
                     >
                       This page
                     </span>
@@ -209,64 +148,17 @@
                 <a href="https://mle.kmontocam.com/">
                   <li
                     class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
-                    hx-trigger="load, switch-language from:body"
-                    hx-on:click="toggleCollapsedMenu('toggle-menu');"
+                    data-close-menu
                   >
                     <span class="font-bold block"> mle </span>
                     <span
                       class="block"
-                      hx-get="%VITE_API_BASE_URL%/language"
-                      id="live-nav-pages-mle"
-                      hx-trigger="load, switch-language from:body"
+                      data-i18n="live-nav-pages-mle"
                     >
                       Guide on Machine Learning Engineering
                     </span>
                   </li>
                 </a>
-              </ul>
-              <span
-                hx-get="%VITE_API_BASE_URL%/language"
-                id="nav-collapsed-title-language"
-                hx-trigger="load, switch-language from:body"
-                class="font-bold px-4 py-0"
-              >
-                Switch Language
-              </span>
-              <ul class="px-2 py-0 my-4">
-                <li
-                  class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg cursor-pointer transition-colors duration-100 ease-in"
-                  hx-post="%VITE_API_BASE_URL%/language/{code}"
-                  hx-vals='{"code": "en"}'
-                  hx-swap="none"
-                  hx-trigger="click"
-                >
-                  <span
-                    hx-get="%VITE_API_BASE_URL%/language"
-                    hx-swap="innerHTML"
-                    id="switch-to-en"
-                    hx-trigger="load, switch-language from:body"
-                    hx-on:click="changeDomLanguage('es-US'); toggleCollapsedMenu('toggle-menu');"
-                  >
-                    English
-                  </span>
-                </li>
-                <li
-                  class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg cursor-pointer transition-colors duration-100 ease-in"
-                  hx-post="%VITE_API_BASE_URL%/language/{code}"
-                  hx-vals='{"code": "es"}'
-                  hx-swap="none"
-                  hx-trigger="click"
-                >
-                  <span
-                    hx-get="%VITE_API_BASE_URL%/language"
-                    hx-swap="innerHTML"
-                    id="switch-to-es"
-                    hx-trigger="load, switch-language from:body"
-                    hx-on:click="changeDomLanguage('es-LA'); toggleCollapsedMenu('toggle-menu');"
-                  >
-                    Spanish
-                  </span>
-                </li>
               </ul>
             </div>
           </label>
@@ -286,7 +178,7 @@
           class="hidden h-[64vh] mx-[8vw] border border-[#e4e4e4] dark:border-[#323232] rounded-lg shadow-md sm:block"
         ></div>
         <div class="block mx-[8vw] sm:hidden">
-          <span class="text-xl max-w-[1024px] text-[#161616] dark:text-[#e9e9e9] py-5">
+          <span class="text-xl max-w-[1024px] text-[#161616] dark:text-[#e9e9e9] py-5" data-i18n="mobile-graph-hint">
             Hey! Sorry, there is no enough space to render the canvas. If you are on mobile, try
             rotating your phone sideways or zooming out in your browser.
           </span>

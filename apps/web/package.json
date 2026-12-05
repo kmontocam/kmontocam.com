@@ -21,9 +21,6 @@
     "@tailwindcss/vite": "^4.1.6",
     "graphology": "^0.26.0",
     "graphology-layout-noverlap": "^0.4.2",
-    "htmx-ext-path-params": "^2.0.1",
-    "htmx-ext-ws": "^2.0.3",
-    "htmx.org": "^2.0.0",
     "sigma": "^3.0.2",
     "tailwindcss": "^4.1.6"
   }

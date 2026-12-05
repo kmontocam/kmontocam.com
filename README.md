@@ -15,6 +15,5 @@ pnpm --dir apps/web install --frozen-lockfile
 pnpm --dir apps/web dev
 ```
 
-Vite proxies development API requests to the backend on port 3000. See the
-[backend README](services/backend/README.md) to start the local stack and the
-[infrastructure README](infra/README.md) for validation and migration details.
+The site builds without the API. See the [Pages build settings](apps/web/README.md)
+and the [infrastructure notes](infra/README.md).

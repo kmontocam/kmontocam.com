@@ -89,24 +89,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        error: resolve(__dirname, 'error.html'),
+        notFound: resolve(__dirname, '404.html'),
         live: resolve(__dirname, 'live/index.html'),
         main: resolve(__dirname, 'index.html'),
         mazatlan: resolve(__dirname, 'mazatlan/index.html'),
-      },
-    },
-  },
-  server: {
-    proxy: {
-      '/api': {
-        /*
-         * Proxying backend server through Vite to prevent Access-Control-Allow-Origin issues.
-         * Ensure the backend server is running and accessible at the specified URL.
-         */
-        changeOrigin: true,
-        target: process.env.PROXY_VITE_BACKEND_URL || 'http://localhost:3000', // eslint-disable-line
-        ws: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
   },

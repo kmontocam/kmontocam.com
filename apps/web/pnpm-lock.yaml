@@ -26,15 +26,6 @@ importers:
       graphology-layout-noverlap:
         specifier: ^0.4.2
         version: 0.4.2(graphology-types@0.24.8)
-      htmx-ext-path-params:
-        specifier: ^2.0.1
-        version: 2.0.1
-      htmx-ext-ws:
-        specifier: ^2.0.3
-        version: 2.0.3
-      htmx.org:
-        specifier: ^2.0.0
-        version: 2.0.0
       sigma:
         specifier: ^3.0.2
         version: 3.0.2(graphology-types@0.24.8)
@@ -842,18 +833,6 @@ packages:
   hasown@2.0.2:
     resolution: {integrity: sha512-0hJU9SCPvmMzIBdZFqNPXWa6dqh7WdH0cII9y+CyS8rG3nL48Bclra9HmKhVVUHyPWNH5Y7xDwAB7bfgSjkUMQ==}
     engines: {node: '>= 0.4'}
-
-  htmx-ext-path-params@2.0.1:
-    resolution: {integrity: sha512-WSpTt0tJ2UWgc3aSq+/2o8puRbHFeyy2r05C1cj8RJQjvD93sttjhFKC2b/j5E33blMpcJCbblAtvv6cw7wdtQ==}
-
-  htmx-ext-ws@2.0.3:
-    resolution: {integrity: sha512-782KDh1EHS1iJk9SWXlbNN8DkwHR3ujt8lFnsuQ+o2uBwnZM8WeZOkv1WOER7xXhpZJe4u9oLPhQg5RgCuRAHA==}
-
-  htmx.org@2.0.0:
-    resolution: {integrity: sha512-N0r1VjrqeCpig0mTi2/sooDZBeQlp1RBohnWQ/ufqc7ICaI0yjs04fNGhawm6+/HWhJFlcXn8MqOjWI9QGG2lQ==}
-
-  htmx.org@2.0.4:
-    resolution: {integrity: sha512-HLxMCdfXDOJirs3vBZl/ZLoY+c7PfM4Ahr2Ad4YXh6d22T5ltbTXFFkpx9Tgb2vvmWFMbIc3LqN2ToNkZJvyYQ==}
 
   http-errors@2.0.0:
     resolution: {integrity: sha512-FtwrG/euBzaEjYeRqOgly7G0qviiXoJWnvEH2Z1plBdXgbyjv34pHTSb9zoeHMyDy33+DWy5Wt9Wo+TURtOYSQ==}
@@ -2032,18 +2011,6 @@ snapshots:
   hasown@2.0.2:
     dependencies:
       function-bind: 1.1.2
-
-  htmx-ext-path-params@2.0.1:
-    dependencies:
-      htmx.org: 2.0.4
-
-  htmx-ext-ws@2.0.3:
-    dependencies:
-      htmx.org: 2.0.4
-
-  htmx.org@2.0.0: {}
-
-  htmx.org@2.0.4: {}
 
   http-errors@2.0.0:
     dependencies:
