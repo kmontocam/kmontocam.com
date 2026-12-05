@@ -8,6 +8,7 @@ Each unit uses the same locked S3 backend as the K3s platform, with a key under
 | Unit | Resources |
 | --- | --- |
 | `personal/zero-trust` | Existing Zero Trust organization, default WARP profile, and Gateway settings |
+| `personal/warp-enrollment` | Device enrollment for one approved email address |
 | `personal/tunnel` | Existing tunnel and CNAMEs during cutover |
 | `personal/cluster-ingress` | Remotely managed tunnel for the projects on rpi5-00 |
 | `personal/certificate-dns/namitia.dev` | Account-owned DNS token for certificate validation in the Namitia zone |
@@ -69,6 +70,14 @@ Check the installed version's cleanup behavior and stop reconciliation
 before moving the records or cleaning up bindings. Keep the legacy connector
 available until the public route has been verified through its replacement.
 [Cloudflare operator binding controller](https://github.com/adyanth/cloudflare-operator/blob/82772f50b7cc98106d62d8d42cbcf6113bc1ab48/internal/controller/tunnelbinding_controller.go)
+
+## Enroll a WARP device
+
+Set `TF_VAR_enrollment_email` to the email address you use to sign in.
+Apply `personal/warp-enrollment` with a Cloudflare credential that can
+manage Access apps and policies. Start a fresh login in Cloudflare One
+using the team name `kmontocam`.
+[Cloudflare device enrollment](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/deployment/device-enrollment/)
 
 ## Public and private routes
 
