@@ -9,6 +9,7 @@ Each unit uses the same locked S3 backend as the K3s platform, with a key under
 | --- | --- |
 | `personal/zero-trust` | Existing Zero Trust organization, default WARP profile, and Gateway settings |
 | `personal/tunnel` | Shared tunnel and its current proxied `api` and `devops` CNAMEs |
+| `personal/certificate-dns/namitia.dev` | Account-owned DNS token for certificate validation in the Namitia zone |
 | `personal/private-hostnames` | WARP-only hostname routes for the shared platform. Starts with an empty route map. |
 
 ## Credentials
@@ -26,6 +27,18 @@ matching write permissions for the unit being changed. **Cloudflare One
 Networks Write** can manage private hostname routes. The connector's tunnel
 token goes in its runtime secret.
 [Cloudflare API token permissions](https://developers.cloudflare.com/fundamentals/api/reference/permissions/)
+
+## Certificate DNS token
+
+The certificate unit uses the same account-token pattern as Matla and
+Tamachips. Pass the authorized OAuth access token to OpenTofu through
+`CLOUDFLARE_API_TOKEN`. The provisioner needs **Account API Tokens Write**
+and permission to read the active zone. The unit creates an
+account token with **DNS Write** and **Zone Read** on `namitia.dev`.
+OpenTofu keeps the scoped token in the unit's encrypted S3 state. Pass it
+directly to the DNS validation process and keep the leaf certificate's
+private key in its Kubernetes Secret.
+[Cloudflare account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)
 
 ## Plan account changes
 
