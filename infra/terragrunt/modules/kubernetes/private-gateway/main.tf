@@ -2,6 +2,11 @@ locals {
   namespace            = "istio-ingress"
   gateway_name         = "private"
   gateway_options_name = "private-gateway-options"
+  gateway_service_dns  = "${local.gateway_name}-istio.${local.namespace}.svc.cluster.local."
+  private_hostnames = toset([
+    for listener in values(var.listeners) : listener.hostname
+    if !startswith(listener.hostname, "*.")
+  ])
 }
 
 resource "kubectl_manifest" "ingress_namespace" {
@@ -116,6 +121,32 @@ resource "kubectl_manifest" "private_gateway_telemetry" {
     }
   })
   server_side_apply = true
+
+  depends_on = [kubectl_manifest.private_gateway]
+}
+
+resource "kubectl_manifest" "private_origin_dns" {
+  count = length(local.private_hostnames) > 0 ? 1 : 0
+
+  yaml_body = yamlencode({
+    apiVersion = "v1"
+    kind       = "ConfigMap"
+    metadata = {
+      name      = "coredns-custom"
+      namespace = "kube-system"
+    }
+    data = {
+      "private-gateway.override" = join("\n", [
+        for hostname in local.private_hostnames :
+        "rewrite stop name exact ${hostname}. ${local.gateway_service_dns}"
+      ])
+    }
+  })
+  server_side_apply = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
 
   depends_on = [kubectl_manifest.private_gateway]
 }

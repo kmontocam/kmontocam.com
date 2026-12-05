@@ -11,4 +11,12 @@ variable "listeners" {
     condition     = length(var.listeners) > 0
     error_message = "Declare at least one private listener."
   }
+
+  validation {
+    condition = alltrue([
+      for listener in values(var.listeners) :
+      can(regex("^(\\*\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$", listener.hostname))
+    ])
+    error_message = "Listener hostnames must be lowercase DNS names, with an optional leading wildcard."
+  }
 }

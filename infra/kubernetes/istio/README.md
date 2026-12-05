@@ -13,7 +13,7 @@ The Istio unit also configures the Helm provider.
 | Unit | Resources |
 | --- | --- |
 | [`istio-system`](../../terragrunt/platform/rpi5-00/istio-system/terragrunt.hcl) | Gateway API resources and the Istio base and control-plane Helm releases |
-| [`private-gateway`](../../terragrunt/platform/rpi5-00/private-gateway/terragrunt.hcl) | Ingress namespace, private HTTPS listeners, gateway ConfigMap, and access-log policy |
+| [`private-gateway`](../../terragrunt/platform/rpi5-00/private-gateway/terragrunt.hcl) | Ingress namespace, private HTTPS listeners, internal DNS, and access-log policy |
 
 Each unit has a locked S3 state key under `tfstate/platform/rpi5-00/`.
 Terragrunt orders `istio-system` before `private-gateway`.
@@ -157,7 +157,10 @@ hostnames:
 ```
 
 The Gateway Service is `private-istio.istio-ingress.svc.cluster.local:443`.
-From the connector, resolve the private hostname to that Service's ClusterIP.
+The unit adds exact hostname rewrites in K3s's `coredns-custom` ConfigMap.
+From the connector, CoreDNS resolves the private hostname through that Service.
+[K3s CoreDNS custom configuration](https://docs.k3s.io/advanced#coredns-custom-configuration-imports)
+
 The client sends the hostname as TLS SNI and HTTP Host. For a connector
 outside the cluster, verify that it can reach the ClusterIP. Check the
 Gateway's `Programmed` condition and the route's `Accepted` and
