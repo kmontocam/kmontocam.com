@@ -28,8 +28,7 @@ resource "kubectl_manifest" "gateway_api" {
 
 resource "helm_release" "istio_base" {
   name             = "istio-base"
-  chart            = "base"
-  repository       = local.istio_repository
+  chart            = "${local.istio_repository}/base-${local.istio_version}.tgz"
   version          = local.istio_version
   namespace        = local.istio_namespace
   create_namespace = true
@@ -44,11 +43,10 @@ resource "helm_release" "istio_base" {
 }
 
 resource "helm_release" "istiod" {
-  name       = "istiod"
-  chart      = "istiod"
-  repository = local.istio_repository
-  version    = local.istio_version
-  namespace  = helm_release.istio_base.namespace
-  atomic     = true
-  values     = [var.istiod_values]
+  name      = "istiod"
+  chart     = "${local.istio_repository}/istiod-${local.istio_version}.tgz"
+  version   = local.istio_version
+  namespace = helm_release.istio_base.namespace
+  atomic    = true
+  values    = [var.istiod_values]
 }
