@@ -16,8 +16,11 @@ printf 'vxlan\n' | sudo tee /etc/modules-load.d/vxlan.conf
 ```
 
 Ubuntu 21.10 through 23.10 may also need `linux-modules-extra-raspi` for VXLAN.
-The Pi notes record `kernel=kernel8.img` in `/boot/firmware/config.txt` as a
-Bookworm workaround for a 16 KiB page-size issue affecting jemalloc.
+On `rpi5-00`, set `kernel=kernel_2712.img` in
+`/boot/firmware/config.txt` for Istio. The previous `kernel8.img` setting
+worked around a 16 KiB page-size problem affecting jemalloc. That kernel
+uses a 39-bit virtual address space, which prevents the stock Envoy
+binary from starting. See the [Istio kernel check](istio/README.md#prepare-the-node).
 [Raspberry Pi Bookworm issue #107](https://github.com/raspberrypi/bookworm-feedback/issues/107)
 
 ## Mount the USB storage

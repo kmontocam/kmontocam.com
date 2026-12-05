@@ -121,12 +121,16 @@ The [K3s setup README](../README.md) covers the Pi boot settings and disk mounts
    [Istio Gateway API](https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/) ·
    [Istio Helm charts](https://istio.io/latest/docs/setup/install/helm/)
 
-On Bookworm, the `kernel8.img` workaround in the Pi setup notes can leave
-the node with a 39-bit ARM64 virtual address space. Envoy in the stock
-Istio 1.32.1 image aborts at startup on that kernel when TCMalloc tries to
-reserve memory addresses outside that range. Check the running kernel
-with `grep '^CONFIG_ARM64_VA_BITS=' "/boot/config-$(uname -r)"`.
-Confirm the Gateway pod is Ready before moving a hostname.
+On `rpi5-00`, Envoy in Istio 1.32.1 aborts on the 39-bit
+`kernel8.img` build and starts on `kernel_2712.img`, which uses a
+47-bit virtual address space and 16 KiB pages. Verify the running kernel
+with `uname -r`, its page size with `getconf PAGE_SIZE`, and the
+Gateway pod with `kubectl -n istio-ingress rollout status deployment/private-istio`.
+For a one-time trial, copy `config.txt` to `tryboot.txt`, change the
+kernel in the copy, and run `sudo reboot '0 tryboot'`. A normal reboot
+uses `config.txt` again. Check the existing workloads before making
+the trial setting permanent.
+[Raspberry Pi tryboot](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#fail-safe-os-updates-tryboot)
 [Raspberry Pi kernel configuration](https://github.com/raspberrypi/linux/issues/4375) ·
 [Envoy startup issue](https://github.com/envoyproxy/envoy/issues/23339)
 
