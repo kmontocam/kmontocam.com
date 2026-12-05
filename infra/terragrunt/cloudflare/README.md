@@ -33,8 +33,10 @@ token goes in its runtime secret.
 The certificate unit uses the same account-token pattern as Matla and
 Tamachips. Pass the authorized OAuth access token to OpenTofu through
 `CLOUDFLARE_API_TOKEN`. The provisioner needs **Account API Tokens Write**
-and permission to read the active zone. The unit creates an
-account token with **DNS Write** and **Zone Read** on `namitia.dev`.
+and permission to read the active zone. For OAuth, grant the canonical
+scopes `account_api_tokens:create`, `dns.write`, and `zone.read`. Cloudflare
+checks the grant against each permission in the new token. The unit creates
+an account token with **DNS Write** and **Zone Read** on `namitia.dev`.
 OpenTofu keeps the scoped token in the unit's encrypted S3 state. Pass it
 directly to the DNS validation process and keep the leaf certificate's
 private key in its Kubernetes Secret.
