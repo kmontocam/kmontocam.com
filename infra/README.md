@@ -1,5 +1,8 @@
 # Infrastructure
 
+See the [Raspberry Pi K3s setup](kubernetes/README.md) for host configuration,
+USB mounts, and Cloudflare tunnel credentials.
+
 | Directory | Contents |
 | --- | --- |
 | `terragrunt/` | AWS and Cloudflare Terragrunt units. The units use the shared `terraform-aws` and `terraform-cf` modules. |
