@@ -82,6 +82,15 @@ data directory separately at `/var/lib/rancher/k3s`. Include that datastore
 and the workload volumes in backups. [K3s server options](https://docs.k3s.io/cli/server) ·
 [K3s backup and restore](https://docs.k3s.io/datastore/backup-restore)
 
+On a network that also assigns IPv6, pin the existing IPv4 address in
+`/etc/rancher/k3s/config.yaml.d/10-node-ip.yaml`. Use the node's stable LAN
+address. On an existing etcd cluster, confirm the IPv4 address already
+recorded for the member before setting it.
+
+```yaml
+node-ip: "<PI_LAN_IPV4>"
+```
+
 Set `K3S_VERSION` to the release you want to install on a fresh node.
 
 ```sh
