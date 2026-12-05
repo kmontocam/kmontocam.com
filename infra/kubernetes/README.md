@@ -64,6 +64,19 @@ For CloudNativePG, run `sudo chown 26:26 /mnt/usb-sdb1` and
 `sudo chmod 0770 /mnt/usb-sdb1`. The
 [PersistentVolume manifests](kubectl/prod/pv.yaml) use these mount paths.
 
+### Namitia database volume
+
+The `local-storage` Terragrunt unit declares the `usb-local` StorageClass
+and reserves a 2 GiB volume for `namitia/namitia-db-1`. Verify that
+`findmnt --mountpoint /mnt/usb-sdb1` shows the expected USB UUID before
+creating `/mnt/usb-sdb1/namitia-db` with owner `26:26` and mode `0700`.
+Leave the existing PostgreSQL data directory in place.
+
+The `cnpg` unit manages the existing `cnpg-system/cnpg-operator` Helm
+release. Use CloudNativePG 1.30.2 on K3s 1.35 with containerd 2.1 or later
+for Namitia's PostgreSQL 18 and PGMQ image volume.
+[CloudNativePG image volume requirements](https://cloudnative-pg.io/documentation/current/imagevolume_extensions/)
+
 ## Configure K3s
 
 Create `/etc/rancher/k3s` on the mounted filesystem and put this configuration
