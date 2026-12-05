@@ -72,13 +72,14 @@ available until the public route has been verified through its replacement.
 
 ## Public and private routes
 
-The shared in-cluster connector uses the token for `rpi5-00-ingress`.
-Projects use the unit's `tunnel_id` to attach their routes to the same
-tunnel. Namitia owns the route for `api.namitia.dev`.
+Core owns `rpi5-00-ingress` and runs one `cloudflared` Deployment for it.
+The tunnel carries public and WARP-only web hostnames for both projects.
+Projects keep their hostname routes in their own state and use Core's
+`tunnel_id` to attach them. Namitia owns the route for `api.namitia.dev`.
 
-Verify the replacement connector through Istio before moving the existing
+Verify the shared connector through Istio before moving the existing
 public CNAMEs and WARP routes. After the routes pass their checks, retire
-the old bindings, connector, and operator.
+the old project connectors, bindings, and operator.
 
 For a public Kubernetes hostname, declare a proxied CNAME to the remotely
 managed tunnel and publish that hostname in the tunnel's ingress
@@ -99,8 +100,6 @@ ranges, and enrollment restricted to approved identities.
 - `kube-api.kmontocam.com` will resolve to the Pi from a host-level connector
   and reach K3s directly over TCP 6443. The API certificate needs that hostname
   as a SAN, and kubeconfig still uses Kubernetes authentication and RBAC.
-- Namitia uses the same WARP organization. Namitia owns its tunnel and private
-  hostnames in its own state.
 
 After those prerequisites are in place, the private hostname unit accepts:
 
