@@ -121,6 +121,15 @@ The [K3s setup README](../README.md) covers the Pi boot settings and disk mounts
    [Istio Gateway API](https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/) ·
    [Istio Helm charts](https://istio.io/latest/docs/setup/install/helm/)
 
+On Bookworm, the `kernel8.img` workaround in the Pi setup notes can leave
+the node with a 39-bit ARM64 virtual address space. Envoy in the stock
+Istio 1.32.1 image aborts at startup on that kernel when TCMalloc tries to
+reserve memory addresses outside that range. Check the running kernel
+with `grep '^CONFIG_ARM64_VA_BITS=' "/boot/config-$(uname -r)"`.
+Confirm the Gateway pod is Ready before moving a hostname.
+[Raspberry Pi kernel configuration](https://github.com/raspberrypi/linux/issues/4375) ·
+[Envoy startup issue](https://github.com/envoyproxy/envoy/issues/23339)
+
 The later PostgreSQL 18 rollout uses a PGMQ image volume. Upgrade through K3s
 1.34 to 1.35 before the shared CloudNativePG upgrade. Kubernetes 1.35 enables
 `ImageVolume` by default. Verify containerd 2.1 or later and confirm the

@@ -120,11 +120,11 @@ the [Cloudflare Operator](cluster/base/tunnel.yaml).
 [Cloudflare Kubernetes deployment](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/deployment-guides/kubernetes/) ·
 [Private hostname routing](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/private-net/cloudflared/connect-private-hostname/)
 
-In Cloudflare, open **Networking → Tunnels → namitia-dev → Overview** and copy
-the **Tunnel token**. Store it as key `token` in the Kubernetes Secret
-`cloudflared-token` in namespace `namitia`. The pod receives it as
-`TUNNEL_TOKEN`. The separate `CLOUDFLARE_API_TOKEN` is for Cloudflare
-management calls from OpenTofu.
+Use the **Tunnel token** for the remotely managed `rpi5-00-ingress` tunnel.
+Store it as key `token` in the Kubernetes Secret
+`cloudflare/cluster-ingress-token`. The shared pod reads it as
+`TUNNEL_TOKEN`. OpenTofu uses a separate Cloudflare management credential
+through `CLOUDFLARE_API_TOKEN`.
 [Cloudflare tunnel tokens](https://developers.cloudflare.com/tunnel/reference/tunnel-tokens/)
 
 ### Publish an Internet-facing hostname
