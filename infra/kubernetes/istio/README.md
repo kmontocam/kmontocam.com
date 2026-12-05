@@ -114,6 +114,12 @@ The [K3s setup README](../README.md) covers the Pi boot settings and disk mounts
    [Istio Gateway API](https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/) ·
    [Istio Helm charts](https://istio.io/latest/docs/setup/install/helm/)
 
+The later PostgreSQL 18 rollout uses a PGMQ image volume. Upgrade through K3s
+1.34 to 1.35 before the shared CloudNativePG upgrade. Kubernetes 1.35 enables
+`ImageVolume` by default. Verify containerd 2.1 or later and confirm the
+database volume's USB mount before provisioning the Cluster.
+[CloudNativePG image volume requirements](https://cloudnative-pg.io/documentation/current/imagevolume_extensions/)
+
 ## Manage the shared gateway
 
 From the repo root, plan both units with the kubeconfig for `rpi5-00`.

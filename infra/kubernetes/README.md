@@ -46,8 +46,10 @@ for partition in 1 2 3 5 6; do
 done
 ```
 
-Check each mount before starting K3s. Set these permissions on the root of
-each new filesystem.
+Check each mount before starting K3s. With `nofail`, a missing USB drive can
+leave an empty mount directory on the SD card. Confirm that `findmnt
+--mountpoint` reports the intended USB filesystem before using a local PV.
+Set these permissions on the root of each new filesystem.
 
 | Mount | Workload | UID:GID | Mode |
 | --- | --- | --- | --- |
