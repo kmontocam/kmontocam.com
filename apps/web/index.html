@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google-site-verification" content="TvF8p2Ztf8pbT-6atglpUmE24c1kOcI57XechGYvY1o" />
+    <link href="/src/style.css" rel="stylesheet" />
+    <meta name="htmx-config" content='{"withCredentials": true, "selfRequestsOnly": false}' />
+    <script type="module" src="/src/main.js">
+      /**
+       * Initialize HTMX with plugins and set up language switcher.
+       */
+    </script>
+
+    <title>kmontocam</title>
+
+    <link rel="mask-icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180x180.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" type="image/png" href="/icons/favicon.png" />
+
+    <meta name="description" content="Kevin Montoya's personal web page" />
+    <meta name="author" content="Kevin Montoya" />
+    <meta name="copyright" content="2025 Kevin Montoya" />
+    <meta
+      name="viewport"
+      content="width=device-width, height=device-height, initial-scale=1.0, minimum-scale=1.0"
+    />
+  </head>
+
+  <body
+    class="m-0 p-0 font-family-sans-serif text-base/normal bg-white text-black dark:bg-[#161616] dark:text-white min-h-screen"
+    hx-ext="path-params"
+  >
+    <header
+      class="border-b sticky top-0 bg-white dark:bg-[#202020] border-[#e4e4e4] dark:border-[#323232]"
+    >
+      <nav class="flex items-center p-4">
+        <a
+          class="leading-0 text-inherit no-underline"
+          href="#"
+          hx-on:click="toggleCollapsedMenu('toggle-menu');"
+        >
+          <div class="inline-flex items-center gap-2"><%- kevinIcon %></div>
+        </a>
+        <div class="inline-flex ml-auto">
+          <div class="pr-3 hidden sm:flex">
+            <ul class="bg-white m-0 p-0 overflow-hidden list-none dark:bg-[#202020]">
+              <li
+                class="group inline-flex items-center px-3 py-0 rounded-lg transition-colors duration-100 ease-in hover:bg-[#f4f4f4] dark:hover:bg-[#363636] gap-2 cursor-pointer"
+                id="nav-kmontocam"
+              >
+                kmontocam <%- chevronDownIcon %> <%- chevronUpIcon %>
+                <nav>
+                  <ul
+                    class="invisible bg-white absolute -translate-x-31 top-7 mt-4 p-2 shadow-sm opacity-0 transition-opacity duration-200 ease-in-out group-hover:visible group-hover:opacity-[1] dark:bg-[#202020] rounded-lg"
+                  >
+                    <li
+                      class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100 ease-in"
+                    >
+                      <a href="/">
+                        <span class="font-mono font-bold block"> root </span>
+                        <span
+                          class="block"
+                          hx-get="%VITE_API_BASE_URL%/language"
+                          id="root-nav-pages-root"
+                          hx-trigger="load, switch-language from:body"
+                        >
+                          This page
+                        </span>
+                      </a>
+                    </li>
+                    <li
+                      class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100"
+                    >
+                      <a href="/live/">
+                        <span class="font-bold block"> live </span>
+                        <span
+                          class="block"
+                          hx-get="%VITE_API_BASE_URL%/language"
+                          id="root-nav-pages-live"
+                          hx-trigger="load, switch-language from:body"
+                        >
+                          Home server activity log
+                        </span>
+                      </a>
+                    </li>
+                    <li
+                      class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100"
+                    >
+                      <a href="https://mle.kmontocam.com/">
+                        <span class="font-bold block"> mle </span>
+                        <span
+                          class="block"
+                          hx-get="%VITE_API_BASE_URL%/language"
+                          id="root-nav-pages-mle"
+                          hx-trigger="load, switch-language from:body"
+                        >
+                          Guide on Machine Learning Engineering
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                </nav>
+              </li>
+              <a href="#studies">
+                <li
+                  class="inline-block px-3 py-0 rounded-lg transition-colors duration-100 ease-in hover:bg-[#f4f4f4] dark:hover:bg-[#363636]"
+                  hx-get="%VITE_API_BASE_URL%/language"
+                  id="nav-section-studies"
+                  hx-trigger="load, switch-language from:body"
+                >
+                  Studies
+                </li>
+              </a>
+              <a href="#experience">
+                <li
+                  class="inline-block px-3 py-0 rounded-lg transition-colors duration-100 ease-in hover:bg-[#f4f4f4] dark:hover:bg-[#363636]"
+                  hx-get="%VITE_API_BASE_URL%/language"
+                  id="nav-section-experience"
+                  hx-trigger="load, switch-language from:body"
+                >
+                  Experience
+                </li>
+              </a>
+              <a href="#friends">
+                <li
+                  class="inline-block px-3 py-0 rounded-lg transition-colors duration-100 ease-in hover:bg-[#f4f4f4] dark:hover:bg-[#363636]"
+                  hx-get="%VITE_API_BASE_URL%/language"
+                  id="nav-section-friends"
+                  hx-trigger="load, switch-language from:body"
+                >
+                  Friends
+                </li>
+              </a>
+            </ul>
+          </div>
+        </div>
+        <div
+          class="group hover:bg-[#f4f4f4] dark:hover:bg-[#363636] hidden sm:inline-flex items-center gap-2 box-border rounded-lg px-3 py-0 transition-colors duration-100 ease-in ml-auto hover:cursor-pointer"
+        >
+          <%- globeIcon %>
+          <span
+            hx-get="%VITE_API_BASE_URL%/language"
+            id="active-language-iso"
+            hx-trigger="load, switch-language from:body"
+          >
+            EN
+          </span>
+          <%- chevronDownIcon %> <%- chevronUpIcon %>
+          <ul
+            class="invisible bg-white absolute top-7 right-4 mt-4 text-right p-2 shadow-sm opacity-0 transition-opacity duration-200 ease-in-out group-hover:visible group-hover:opacity-[1] dark:bg-[#202020] rounded-lg"
+          >
+            <li
+              class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100 ease-in"
+              hx-post="%VITE_API_BASE_URL%/language/{code}"
+              hx-vals='{"code": "en"}'
+              hx-swap="none"
+              hx-trigger="click"
+              hx-on:click="changeDomLanguage('en-US'); toggleCollapsedMenu('toggle-menu');"
+            >
+              <span
+                hx-get="%VITE_API_BASE_URL%/language"
+                hx-swap="innerHTML"
+                id="switch-to-en"
+                hx-trigger="load, switch-language from:body"
+              >
+                English
+              </span>
+            </li>
+            <li
+              class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100"
+              hx-post="%VITE_API_BASE_URL%/language/{code}"
+              hx-vals='{"code": "es"}'
+              hx-swap="none"
+              hx-trigger="click"
+              hx-on:click="changeDomLanguage('es-LA'); toggleCollapsedMenu('toggle-menu');"
+            >
+              <span
+                hx-get="%VITE_API_BASE_URL%/language"
+                hx-swap="innerHTML"
+                id="switch-to-es"
+                hx-trigger="load, switch-language from:body"
+              >
+                Spanish
+              </span>
+            </li>
+          </ul>
+        </div>
+        <div class="flex sm:hidden">
+          <label>
+            <input type="checkbox" class="peer hidden" id="toggle-menu" />
+            <%- hamburgerIcon %> <%- closeIcon %>
+            <div
+              class="peer-checked:visible absolute top-16 left-0 w-full text-left invisible dark:bg-[#202020] bg-white"
+              id="options-list"
+            >
+              <span
+                id="nav-collapsed-title-language"
+                hx-trigger="load, switch-language from:body"
+                class="font-bold px-4"
+              >
+                Pages
+              </span>
+              <ul class="px-2 py-0 my-4">
+                <a href="/">
+                  <li
+                    class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
+                    id="nav-section-studies"
+                    hx-trigger="load, switch-language from:body"
+                    hx-on:click="toggleCollapsedMenu('toggle-menu');"
+                  >
+                    <span class="font-mono font-bold block"> root </span>
+                    <span
+                      class="block"
+                      class="block"
+                      hx-get="%VITE_API_BASE_URL%/language"
+                      id="root-nav-pages-root"
+                      hx-trigger="load, switch-language from:body"
+                    >
+                      This page
+                    </span>
+                  </li>
+                </a>
+                <a href="/live/">
+                  <li
+                    class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
+                    id="nav-section-experience"
+                    hx-trigger="load, switch-language from:body"
+                    hx-on:click="toggleCollapsedMenu('toggle-menu');"
+                  >
+                    <span class="font-bold block"> live </span>
+                    <span
+                      class="block"
+                      class="block"
+                      hx-get="%VITE_API_BASE_URL%/language"
+                      id="root-nav-pages-live"
+                      hx-trigger="load, switch-language from:body"
+                    >
+                      Home server activity log
+                    </span>
+                  </li>
+                </a>
+                <a href="https://mle.kmontocam.com/">
+                  <li
+                    class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
+                    id="nav-section-friends"
+                    hx-trigger="load, switch-language from:body"
+                    hx-on:click="toggleCollapsedMenu('toggle-menu');"
+                  >
+                    <span class="font-bold block"> mle </span>
+                    <span
+                      class="block"
+                      class="block"
+                      hx-get="%VITE_API_BASE_URL%/language"
+                      id="root-nav-pages-mle"
+                      hx-trigger="load, switch-language from:body"
+                    >
+                      Guide on Machine Learning Engineering
+                    </span>
+                  </li>
+                </a>
+              </ul>
+              <span
+                id="nav-collapsed-title-language"
+                hx-trigger="load, switch-language from:body"
+                class="font-bold px-4 py-0"
+              >
+                Sections
+              </span>
+              <ul class="px-2 py-0 my-4">
+                <a href="#studies">
+                  <li
+                    class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
+                    hx-get="%VITE_API_BASE_URL%/language"
+                    id="nav-section-studies"
+                    hx-trigger="load, switch-language from:body"
+                    hx-on:click="toggleCollapsedMenu('toggle-menu');"
+                  >
+                    Studies
+                  </li>
+                </a>
+                <a href="#experience">
+                  <li
+                    class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
+                    hx-get="%VITE_API_BASE_URL%/language"
+                    id="nav-section-experience"
+                    hx-trigger="load, switch-language from:body"
+                    hx-on:click="toggleCollapsedMenu('toggle-menu');"
+                  >
+                    Experience
+                  </li>
+                </a>
+                <a href="#friends">
+                  <li
+                    class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
+                    hx-get="%VITE_API_BASE_URL%/language"
+                    id="nav-section-friends"
+                    hx-trigger="load, switch-language from:body"
+                    hx-on:click="toggleCollapsedMenu('toggle-menu');"
+                  >
+                    Friends
+                  </li>
+                </a>
+              </ul>
+              <span
+                hx-get="%VITE_API_BASE_URL%/language"
+                id="nav-collapsed-title-language"
+                hx-trigger="load, switch-language from:body"
+                class="font-bold px-4 py-0"
+              >
+                Switch Language
+              </span>
+              <ul class="px-2 py-0 my-4">
+                <li
+                  class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg cursor-pointer transition-colors duration-100 ease-in"
+                  hx-post="%VITE_API_BASE_URL%/language/{code}"
+                  hx-vals='{"code": "en"}'
+                  hx-swap="none"
+                  hx-trigger="click"
+                >
+                  <span
+                    hx-get="%VITE_API_BASE_URL%/language"
+                    hx-swap="innerHTML"
+                    id="switch-to-en"
+                    hx-trigger="load, switch-language from:body"
+                    hx-on:click="changeDomLanguage('es-US'); toggleCollapsedMenu('toggle-menu');"
+                  >
+                    English
+                  </span>
+                </li>
+                <li
+                  class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg cursor-pointer transition-colors duration-100 ease-in"
+                  hx-post="%VITE_API_BASE_URL%/language/{code}"
+                  hx-vals='{"code": "es"}'
+                  hx-swap="none"
+                  hx-trigger="click"
+                >
+                  <span
+                    hx-get="%VITE_API_BASE_URL%/language"
+                    hx-swap="innerHTML"
+                    id="switch-to-es"
+                    hx-trigger="load, switch-language from:body"
+                    hx-on:click="changeDomLanguage('es-LA'); toggleCollapsedMenu('toggle-menu');"
+                  >
+                    Spanish
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </label>
+        </div>
+      </nav>
+    </header>
+    <main class="flex flex-col justify-center items-center px-8">
+      <section class="my-4 mx-0 text-center">
+        <h1
+          class="text-[64px] font-bold leading-[1em] my-11"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="home-heading"
+          hx-trigger="load, switch-language from:body"
+        >
+          Me
+        </h1>
+        <p
+          class="text-2xl max-w-[832px] text-center text-[#161616] dark:text-[#e9e9e9] py-6"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="home-intro"
+          hx-trigger="load, switch-language from:body"
+        >
+          I am <b>Kevin Montoya</b>, a Machine Learning Engineer with experience in
+          <span class="border-b-4 border-[#326ce5]">Kubernetes</span>,
+          <span class="border-b-4 border-[#4040b2]">Cloud Infrastructure</span> and
+          <span class="border-b-4 border-[#616265]">Development for AI and Data Applications</span>.
+          I truly enjoy technology and am always looking for something new to learn.
+        </p>
+        <p
+          class="text-2xl max-w-[832px] text-center text-[#161616] dark:text-[#e9e9e9] py-6"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="home-outro"
+          hx-trigger="load, switch-language from:body"
+        >
+          This is my personal web page. Initially was designed with the intention of serving as a
+          portfolio, but as I worked on it, I decided to make it a little more special. Definitely
+          Web Design is not my biggest skill... but this is me trying!
+        </p>
+      </section>
+      <section class="text-center scroll-mt-16 my-4 mx-0" id="studies">
+        <h2
+          class="text-5xl leading-[1em] font-bold py-10"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="studies-heading"
+          hx-trigger="load, switch-language from:body"
+        >
+          Academia
+        </h2>
+        <p
+          class="text-xl text-[#161616] dark:text-[#e9e9e9]"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="studies-bs-intro"
+          hx-trigger="load, switch-language from:body"
+        >
+          <span class="text-black dark:text-white text-2xl italic py-5">
+            B.S. in Data Science and Mathematics Engineering
+          </span>
+          <br />
+          Began studies in August 2020 and graduated in June 2024.
+        </p>
+        <div
+          class="flex flex-row justify-center items-center flex-wrap gap-8 py-4 my-4 mx-0"
+          id="bs-tec"
+        >
+          <%- tecIcon %> <%- tecnologicoDeMonterreyIcon %>
+        </div>
+        <p
+          class="text-xl max-w-[1024px] text-[#161616] dark:text-[#e9e9e9] py-5"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="studies-bs-description"
+          hx-trigger="load, switch-language from:body"
+        >
+          At the home campus in the city of <b>Monterrey</b>, <b>Mexico</b>. I completed several
+          courses that cover a range of subjects, from Data Science: specializing in both Machine
+          Learning and Deep Learning, some Statistical Analysis... All the way to Cryptography and
+          Cybersecurity.
+        </p>
+        <p
+          class="text-xl max-w-[1024px] text-[#161616] dark:text-[#e9e9e9] py-5"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="studies-outro"
+          hx-trigger="load, switch-language from:body"
+        >
+          I am deeply enthusiastic about learning, attending school is unique and I would love to
+          keep expanding my academic profile, but I like it better when I put my knowledge into
+          practice and start building ideas.
+        </p>
+      </section>
+      <section class="scroll-mt-16 my-4 mx-0" id="experience">
+        <h2
+          class="text-5xl leading-[1em] font-bold py-10 text-center"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="experience-heading"
+          hx-trigger="load, switch-language from:body"
+        >
+          The work I have done
+        </h2>
+        <div class="inline-flex justify-center items-stretch flex-wrap max-w-7xl gap-8 py-4 px-0">
+          <div
+            class="max-[896px]:w-[64vw] flex flex-col items-center w-[40vw] max-w-lg rounded-[16px] shadow-md px-8 border border-[#e4e4e4] dark:border-[#323232] dark:bg-[#242424]"
+          >
+            <div class="py-4"><%- heyIcon %></div>
+            <p
+              class="text-[#161616] dark:text-[#e9e9e9] text-center text-xl my-5"
+              hx-get="%VITE_API_BASE_URL%/language"
+              id="experience-hey-description"
+              hx-trigger="load, switch-language from:body"
+            >
+              Designed and developed infrastructure solutions for the Artificial Intelligence
+              department, creating a microservice architecture on Kubernetes in the cloud. Built
+              GPU-intensive applications and integrated OpenAI solutions with secure connections.
+              Deployed databases and monitoring systems, managing resources with infrastructure as
+              code for staging and production environments.
+            </p>
+            <div
+              class="inline-flex justify-center items-center mt-auto flex-wrap gap-4 py-4 px-0 my-4 mx-0"
+              id="hey-toolkit"
+            >
+              <%- azureIcon %> <%- kubernetesIcon %> <%- terraformIcon %> <%- prometheusIcon %>
+            </div>
+          </div>
+          <div
+            class="max-[896px]:w-[64vw] flex flex-col items-center w-[40vw] max-w-lg rounded-[16px] shadow-md px-8 border border-[#e4e4e4] dark:border-[#323232] dark:bg-[#242424]"
+          >
+            <div class="py-4"><%- cemexIcon %></div>
+            <p
+              class="text-[#161616] dark:text-[#e9e9e9] text-center text-xl my-5"
+              hx-get="%VITE_API_BASE_URL%/language"
+              id="experience-cemex-intro"
+              hx-trigger="load, switch-language from:body"
+            >
+              From February to June 2023, I had to oportunity to participate in an internship with
+              the Processes & IT department at Prague, CZ.
+            </p>
+            <p
+              class="text-[#161616] dark:text-[#e9e9e9] text-center text-xl my-5"
+              hx-get="%VITE_API_BASE_URL%/language"
+              id="experience-cemex-description"
+              hx-trigger="load, switch-language from:body"
+            >
+              I was responsible of architecting and developing a new cross-selling engine for one of
+              the company's business lines. I would like to tell you more, but you always have stay
+              to loyal to those papers.
+            </p>
+            <div
+              class="inline-flex justify-center items-center mt-auto flex-wrap gap-4 py-4 px-0 my-4 mx-0"
+            >
+              <%- pythonIcon %> <%- postgresqlIcon %> <%- nginxIcon %> <%- dockerIcon %>
+            </div>
+          </div>
+          <div
+            class="max-[896px]:w-[64vw] flex flex-col items-center w-[40vw] max-w-lg rounded-[16px] shadow-md px-8 border border-[#e4e4e4] dark:border-[#323232] dark:bg-[#242424]"
+          >
+            <h3 class="text-[32px] text-center font-bold leading-[1em] py-8">
+              <a
+                class="text-inherit font-mono underline"
+                href="https://github.com/kmontocam/nvim-conda"
+              >
+                nvim-conda
+              </a>
+            </h3>
+            <p
+              class="text-[#161616] dark:text-[#e9e9e9] text-xl text-center my-5"
+              hx-get="%VITE_API_BASE_URL%/language"
+              id="experience-nvim-conda-description"
+              hx-trigger="load, switch-language from:body"
+            >
+              I could not deal with the fact that to change a conda environment inside Neovim I had
+              to restart the editor. I wrote a plugin to solve this in all conda compatible shells.
+              For me, one of the greatest things about software is the culture. I made this project
+              public so others can benefit from it and help me improve this task.
+            </p>
+            <div
+              class="inline-flex justify-center items-center mt-auto flex-wrap gap-4 py-4 px-0 my-4 mx-0"
+              id="nvim-conda-toolkit"
+            >
+              <%- luaIcon %> <%- bashIcon %>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        class="flex flex-col justify-center items-center text-center scroll-mt-16 my-4 mx-0"
+        id="friends"
+      >
+        <h2
+          class="text-5xl leading-[1em] font-bold py-10"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="friends-heading"
+          hx-trigger="load, switch-language from:body"
+        >
+          Company & Devotion
+        </h2>
+        <p
+          class="text-[#161616] dark:text-[#e9e9e9] max-w-[1024px] text-xl py-5"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="friends-intro"
+          hx-trigger="load, switch-language from:body"
+        >
+          This is a space for my friends. Today I am surrounded by incredible people who share
+          kindness, passion and talent in what they do. Thank you for having influentiated the way I
+          think, express and create. Learning from each one of you is a gift, and I would always
+          love to keeping doing so.
+        </p>
+        <div
+          class="inline-flex flex-row justify-center items-center flex-wrap py-4 px-0 gap-4 max-w-[1024px] my-4 mx-0"
+          id="avatars"
+        >
+          <%- avatar3e060ace %> <%- avatar513f8f7e %> <%- avatar3091cd69 %> <%- avatara958f17a %>
+          <%- avatar375ab366 %> <%- avatar719c9ff9 %> <%- avatar5d88ff89 %> <%- avatar8fbdd1cd %>
+          <%- avatar911df03a %> <%- avatar927ee273 %> <%- avatare8645d44 %>
+        </div>
+        <p
+          class="text-[#161616] dark:text-[#e9e9e9] max-w-[1024px] text-xl py-5"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="friends-outro"
+          hx-trigger="load, switch-language from:body"
+        >
+          There are some faces missing! I swear I will make them as soon as possible. I would also
+          like to add my parents, but I am not sure if they would like to be online.
+        </p>
+      </section>
+      <section class="my-4 mx-0">
+        <h2
+          class="text-5xl leading-[1em] font-bold py-10 text-center"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="end-heading"
+          hx-trigger="load, switch-language from:body"
+        >
+          The end
+        </h2>
+        <p
+          class="text-[#161616] dark:text-[#e9e9e9] max-w-[1024px] text-xl text-center py-5"
+          hx-get="%VITE_API_BASE_URL%/language"
+          id="end-description"
+          hx-trigger="load, switch-language from:body"
+        >
+          Bye for now! Send me a postcard, drop me a line or contact me on the social addresses I
+          listed below if you are interested in anything of which I do. You can always find me in
+          the internet as <b>kmontocam</b> and it will be my pleasure to help and contribute in what
+          I can (or if it is just to talk about some interesting techie stuff, I am always down
+          too).
+        </p>
+      </section>
+    </main>
+    <footer
+      class="bg-white border-t border-t-[#e4e4e4] dark:bg-[#202020] dark:border-t-[#323232] flex items-center p-4 flex-wrap max-[466px]:flex-col max-[466px]:text-center sticky top-[100vh]"
+    >
+      <div class="py-4">
+        <p>© 2025 Kevin Montoya.</p>
+      </div>
+      <div class="inline-flex ml-auto flex-wrap max-[466px]:ml-0 max-[466px]:items-center">
+        <ul>
+          <a class="text-inherit no-underline" href="mailto:me@kmontocam.com">
+            <li
+              class="hover:bg-[#f4f4f4] dark:hover:bg-[#363636] inline-block p-2 rounded-lg transition-colors duration-100 ease-in"
+            >
+              <%- mailIcon %>
+            </li>
+          </a>
+          <a class="text-inherit no-underline" href="https://www.linkedin.com/in/kmontocam/">
+            <li
+              class="group hover:bg-[#f4f4f4] dark:hover:bg-[#363636] inline-block p-2 rounded-lg transition-colors duration-100 ease-in"
+            >
+              <%- linkedinIcon %>
+            </li>
+          </a>
+          <a class="text-inherit no-underline" href="https://github.com/kmontocam">
+            <li
+              class="hover:bg-[#f4f4f4] dark:hover:bg-[#363636] inline-block p-2 rounded-lg transition-colors duration-100 ease-in"
+            >
+              <%- githubIcon %>
+            </li>
+          </a>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
