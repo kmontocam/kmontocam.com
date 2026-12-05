@@ -1,0 +1,41 @@
+include "cloudflare" {
+  path           = find_in_parent_folders("terragrunt.cloudflare.hcl")
+  expose         = true
+  merge_strategy = "no_merge"
+}
+
+terraform_binary = "tofu"
+
+terraform {
+  source = "${get_terragrunt_dir()}/../../../modules//cloudflare/oauth-client"
+}
+
+remote_state = merge(include.cloudflare.remote_state, {
+  config = merge(include.cloudflare.remote_state.config, {
+    use_lockfile = true
+  })
+})
+
+generate "provider" {
+  path      = "providers.tf"
+  if_exists = "overwrite_terragrunt"
+  contents  = <<-EOF_PROVIDER
+    provider "restful" {
+      base_url = "https://api.cloudflare.com/client/v4"
+      security = {
+        http = {
+          token = {
+            token = var.cloudflare_api_token
+          }
+        }
+      }
+    }
+  EOF_PROVIDER
+}
+
+inputs = {
+  account_id    = get_env("CLOUDFLARE_ACCOUNT_ID", "")
+  client_name   = "kmontocam Infra"
+  redirect_uris = ["http://127.0.0.1:8977/callback"]
+  scopes        = ["argotunnel.read", "argotunnel.write", "offline_access"]
+}
