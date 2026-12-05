@@ -1,0 +1,91 @@
+# Cloudflare
+
+The personal account already has a Zero Trust organization. The account and
+zone IDs in `personal/account.hcl` come from the existing OAuth and DNS state.
+Each unit uses the same locked S3 backend as the K3s platform, with a key under
+`tfstate/cloudflare/personal/<unit>/terraform.tfstate`.
+
+| Unit | Resources |
+| --- | --- |
+| `personal/zero-trust` | Existing Zero Trust organization, default WARP profile, and Gateway settings |
+| `personal/tunnel` | Shared tunnel and its current proxied `api` and `devops` CNAMEs |
+| `personal/private-hostnames` | WARP-only hostname routes for the shared platform. Starts with an empty route map. |
+
+## Credentials
+
+The `kmontocam Infra` OAuth client supports optional read scopes for the
+organization, Access, DNS, and Zero Trust. Request them during inventory
+sign-in. Namitia's tunnel-only login can continue using its existing scopes.
+[Cloudflare OAuth scopes](https://developers.cloudflare.com/fundamentals/oauth/create-an-oauth-client/)
+
+For an API token, use `CLOUDFLARE_API_TOKEN`. For a plan, grant
+**Access: Organizations, Identity Providers, and Groups Read**,
+**Cloudflare Tunnel Read**, and **Zero Trust Read** on the personal account,
+and **DNS Read** on `kmontocam.com`. For subsequent changes, grant the
+matching write permissions for the unit being changed. **Cloudflare One
+Networks Write** can manage private hostname routes. The connector's tunnel
+token goes in its runtime secret.
+[Cloudflare API token permissions](https://developers.cloudflare.com/fundamentals/api/reference/permissions/)
+
+## Plan account changes
+
+The organization, default WARP profile, and Gateway settings use the personal
+account state. Namitia owns the private `api.namitia.dev` route.
+
+Run `init` and `plan` from the repository root. Review changes against the
+existing state before applying.
+
+```sh
+cloudflare_units=infra/terragrunt/cloudflare/personal
+terragrunt run --working-dir "$cloudflare_units/zero-trust" -- init -lockfile=readonly
+terragrunt run --working-dir "$cloudflare_units/zero-trust" -- plan -input=false
+terragrunt run --working-dir "$cloudflare_units/tunnel" -- init -lockfile=readonly
+terragrunt run --working-dir "$cloudflare_units/tunnel" -- plan -input=false
+```
+
+The service token inactivity policy is disabled. Cloudflare returns null
+action and threshold values in that state. The provider requires both
+fields if the block is declared, so the module ignores this attribute.
+
+The operator still writes the legacy connector's local ingress and reconciles
+the two proxied CNAMEs. It can delete records during binding finalization.
+Check the installed version's cleanup behavior and stop reconciliation
+before moving the records or cleaning up bindings. Keep the legacy connector
+available until the public route has been verified through its replacement.
+[Cloudflare operator binding controller](https://github.com/adyanth/cloudflare-operator/blob/82772f50b7cc98106d62d8d42cbcf6113bc1ab48/internal/controller/tunnelbinding_controller.go)
+
+## Public and private routes
+
+For a public Kubernetes hostname, declare a proxied CNAME to the remotely
+managed tunnel and publish that hostname in the tunnel's ingress
+configuration. The tunnel module accepts `public_ingress` with the hostnames
+and one Istio Gateway Service origin. Istio uses the original hostname to select the HTTPRoute.
+[Cloudflare Tunnel with Terraform](https://developers.cloudflare.com/tunnel/guides/terraform/)
+
+For a WARP-only hostname, declare the hostname route in
+`personal/private-hostnames` after the target connector is healthy and can
+resolve the hostname to the private origin. The account needs Gateway DNS
+and proxy enabled, a WARP profile that includes the allocated synthetic IP
+ranges, and enrollment restricted to approved identities.
+[Cloudflare private hostname routing](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/private-net/cloudflared/connect-private-hostname/)
+
+- `devops.kmontocam.com` will resolve to the private Istio Gateway from its
+  in-cluster connector. Remove the public CNAME at cutover, after validating
+  the private route over WARP.
+- `kube-api.kmontocam.com` will resolve to the Pi from a host-level connector
+  and reach K3s directly over TCP 6443. The API certificate needs that hostname
+  as a SAN, and kubeconfig still uses Kubernetes authentication and RBAC.
+- Namitia uses the same WARP organization. Namitia owns its tunnel and private
+  hostnames in its own state.
+
+After those prerequisites are in place, the private hostname unit accepts:
+
+```hcl
+routes = {
+  "devops.kmontocam.com"   = { tunnel_id = "<in-cluster connector tunnel UUID>" }
+  "kube-api.kmontocam.com" = { tunnel_id = "<host connector tunnel UUID>" }
+}
+```
+
+See the [Istio migration](../../kubernetes/istio/README.md) for diagrams and
+connector paths.
