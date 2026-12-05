@@ -75,8 +75,8 @@ available until the public route has been verified through its replacement.
 
 Set `TF_VAR_enrollment_email` to the email address you use to sign in.
 Apply `personal/warp-enrollment` with a Cloudflare credential that can
-manage Access apps and policies. Start a fresh login in Cloudflare One
-using the team name `kmontocam`.
+manage Access apps, policies, and identity providers. Start a fresh login in
+Cloudflare One using the team name `kmontocam` and choose passkey sign-in.
 [Cloudflare device enrollment](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/deployment/device-enrollment/)
 
 ## Public and private routes
