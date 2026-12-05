@@ -1,0 +1,28 @@
+<tbody id="ingress-nginx-log-stream" hx-swap-oob="beforeend">
+  <tr
+    class="odd:bg-white odd:dark:bg-[#161616] even:bg-[#f4f4f4] even:dark:bg-[#363636] border-b border-[#e4e4e4] dark:border-[#323232] dark:border-[#323232]"
+  >
+    <th scope="row" class="px-6 py-4 font-mono font-normal">{{ ts }}</th>
+    <td class="px-6 py-4 font-mono">{{ host }}</td>
+    <td class="px-6 py-4 font-mono">{{ path }}</td>
+    <td class="px-6 py-4 font-mono">{{ method }}</td>
+    <td class="px-6 py-4">{{ status }}</td>
+    <td class="px-6 py-4">{{ bytes_sent }}</td>
+    <td class="px-6 py-4">{{ request_id }}</td>
+    <td class="px-6 py-4 font-mono">{{ remote_addr }}</td>
+    <td class="px-6 py-4">{{ request_time }}</td>
+    <td class="px-6 py-4 font-mono">{{ http_referrer }}</td>
+    <td class="px-6 py-4 font-mono">{{ request_proto }}</td>
+    <td class="px-6 py-4 font-mono">{{ request_query }}</td>
+    <td class="px-6 py-4 font-mono">{{ upstream_addr }}</td>
+    <td class="px-6 py-4">{{ request_length }}</td>
+    <td class="px-6 py-4 min-w-96"">{{ http_user_agent }}</td>
+    <td class="px-6 py-4 font-mono">{{ x_forwarded_for }}</td>
+    <td class="px-6 py-4 font-mono">{{ proxy_protocol_addr }}</td>
+    <td class="px-6 py-4">{{ proxy_upstream_name }}</td>
+    <td class="px-6 py-4">{{ upstream_status }}</td>
+    <td class="px-6 py-4">{{ upstream_response_time }}</td>
+    <td class="px-6 py-4">{{ upstream_response_length }}</td>
+    <td class="px-6 py-4">{{ proxy_alternative_upstream_name }}</td>
+  </tr>
+</tbody>
