@@ -1,7 +1,35 @@
 # Shared Istio ingress
 
-The K3s cluster on `rpi5-00` uses a namespace per project. The core repo owns
-Istio and the shared gateways. Each project owns its `HTTPRoute` and Service.
+K3s runs on `rpi5-00` with a namespace per project. The core repo owns Istio
+and the shared gateways. Each project owns its `HTTPRoute` and Service.
+
+## Environments and state
+
+The Terragrunt units for the Pi live in `infra/terragrunt/platform/rpi5-00/`.
+They call OpenTofu modules under `infra/terragrunt/modules/kubernetes/`.
+The platform configuration supplies the kubeconfig context and S3 backend.
+The Istio unit also configures the Helm provider.
+
+| Unit | Resources |
+| --- | --- |
+| [`istio-system`](../../terragrunt/platform/rpi5-00/istio-system/terragrunt.hcl) | Gateway API resources and the Istio base and control-plane Helm releases |
+| [`private-gateway`](../../terragrunt/platform/rpi5-00/private-gateway/terragrunt.hcl) | Ingress namespace, private HTTPS listeners, gateway ConfigMap, and access-log policy |
+
+Each unit has a locked S3 state key under `tfstate/platform/rpi5-00/`.
+Terragrunt orders `istio-system` before `private-gateway`.
+
+Project environments live in each project's repo. Namitia's dev unit,
+`infra/live/dev/cf-tunnel`, calls its `infra/modules/cf-tunnel` module and
+reads the dev hostname from `infra/live/dev/env.hcl`. It has its own S3
+state under `tfstate/namitia/`. The workload uses the `namitia` namespace
+on the shared cluster. [Namitia dev infrastructure PR](https://github.com/kmontocam/namitia/pull/258)
+
+Use the existing Cloudflare Zero Trust organization. Manage shared WARP
+enrollment rules and device profiles in a Cloudflare account unit. Keep
+each project's tunnel and private hostname routes with that project.
+Declare public DNS with the published application route. Use private DNS
+for WARP-only origins. The Cloudflare rollout can be reviewed separately
+from these K3s units.
 
 ## Public service
 
@@ -70,36 +98,26 @@ The [K3s setup README](../README.md) covers the Pi boot settings and disk mounts
 
 1. Verify that the node is Ready and record its K3s version, server options,
    datastore type, ingress classes, bound PVCs, and current workloads.
-2. Take the backup for the detected datastore and store the K3s server token
-   alongside it securely. Verify restoration away from the live node. Back up
-   the Jenkins volume and CNPG data separately and verify those backups too.
+2. For data you plan to keep, back up the datastore and workload volumes.
+   Keep the K3s server token with the datastore backup and test the restore
+   away from the live node.
    [K3s backup and restore](https://docs.k3s.io/datastore/backup-restore)
-3. Upgrade the observed K3s 1.31.5 installation one minor version at a time.
-   Bring 1.31 to its latest patch, then take 1.32 and 1.33 in separate steps.
-   Preserve the existing server options. After each step, check node readiness,
-   deployments, PVCs, the existing tunnel, and ingress-nginx traffic. Check
-   Jenkins against its pre-upgrade state and preserve its PVC.
+3. Upgrade K3s one minor at a time. Patch 1.31 before upgrading to 1.32
+   and then 1.33. Keep the server options. After each step, check that the node
+   is Ready and that the workloads, volumes, tunnel, and ingress still work.
    [K3s upgrades](https://docs.k3s.io/upgrades)
-4. Once K3s is at least 1.33, review the exact K3s and Istio patch versions.
-   Review and apply the OpenTofu `istio-system` unit before the private gateway
-   unit. It installs the Gateway API v1.6.1 standard resources, then the Istio
-   1.32.1 base and control plane. The Gateway API controller creates the
-   gateway Deployment and Service. Verify that the Pi can pull the Istio images.
+4. On K3s 1.33 or later, verify that the Pi can pull the Istio images.
+   Apply `istio-system` first. It installs Gateway API v1.6.1, followed by the
+   Istio 1.32.1 base and control plane. Then apply `private-gateway`. Istio
+   creates the Gateway Deployment and Service.
    [Istio support matrix](https://istio.io/latest/docs/releases/supported-releases/) ·
    [Istio Gateway API](https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/) ·
    [Istio Helm charts](https://istio.io/latest/docs/setup/install/helm/)
 
 ## Manage the shared gateway
 
-The OpenTofu unit at `infra/terragrunt/platform/rpi5-00/private-gateway`
-owns the namespace, Gateway, infrastructure ConfigMap, and Telemetry policy.
-It stores state in the shared S3 bucket at
-`tfstate/platform/rpi5-00/private-gateway/terraform.tfstate`.
-
-The `infra/terragrunt/platform/rpi5-00/istio-system` unit owns the Gateway API
-resources and Istio Helm releases. Review and apply it first. For both units,
-use the same kubeconfig and context for `rpi5-00`. Review the plan from the
-repository root.
+From the repo root, plan both units with the kubeconfig for `rpi5-00`.
+Start with `istio-system`.
 
 ```sh
 unit=infra/terragrunt/platform/rpi5-00/istio-system
@@ -132,32 +150,29 @@ hostnames:
   - api.private.example
 ```
 
-The generated `private-istio.istio-ingress.svc.cluster.local:443` Service is
-ClusterIP. For an in-cluster connector, verify private DNS reaches the gateway
-IP and carries the private hostname as TLS SNI and HTTP Host. A connector outside
-the cluster needs a separately verified private path to that Service. Check the
-Gateway's `Programmed` condition and the route's `Accepted` and `ResolvedRefs`
-conditions. Test TLS and API health from WARP and verify that off-WARP access
-cannot reach the origin.
+The Gateway Service is `private-istio.istio-ingress.svc.cluster.local:443`.
+From the connector, resolve the private hostname to that Service's ClusterIP.
+The client sends the hostname as TLS SNI and HTTP Host. For a connector
+outside the cluster, verify that it can reach the ClusterIP. Check the
+Gateway's `Programmed` condition and the route's `Accepted` and
+`ResolvedRefs` conditions. Test access with WARP connected and disconnected.
 
 The shared personal Cloudflare OAuth client lives in
 [kmontocam.com PR #1](https://github.com/kmontocam/kmontocam.com/pull/1).
 Keep its client ID and S3 state key
 `tfstate/cf-oauth-client/personal-infra/terraform.tfstate` when moving the
 Terragrunt files. Namitia uses that client for operator sign-in.
-`devops.kmontocam.com` is a WARP-only hostname. When Jenkins is ready, move
-the hostname from the existing operator binding to a private hostname route.
-Retire the old public DNS record during that cutover and verify that public
-DNS no longer resolves it. Recover Jenkins and verify an ARM64 build separately.
+Move `devops.kmontocam.com` to WARP after Jenkins can run an ARM64 build.
+Replace the operator binding with a private hostname route. At cutover, remove
+the public DNS record and confirm that the hostname only resolves on WARP.
 
 ## Fluent Bit
 
-The Gateway Deployment sets the existing Fluent Bit collection label.
-Gateway Telemetry writes JSON to stdout. The existing Kubernetes filter merges
-the fields into `data` and the PostgreSQL output stores the records. Check that
-a private API health request produces a record with the expected status and duration
-and that ingress-nginx logs still arrive. The JSON format omits request URLs,
-headers, and client addresses. The site's live feed is a separate change.
+The Gateway Deployment uses Fluent Bit's collection label. Envoy writes
+JSON access logs to stdout. Fluent Bit merges the fields into `data` and sends
+the records to PostgreSQL. Check that a private API request logs its status
+and duration and that ingress-nginx logs still arrive. The format omits URLs,
+headers, and client addresses.
 
 Verify the existing ingress, site, Jenkins, and shared workloads before and
 after the private rollout. Stop the rollout if those checks fail.

@@ -1,7 +1,7 @@
 # K3s on rpi5-00
 
-Manual setup for the Raspberry Pi 5. Use the
-[private Istio rollout notes](istio/README.md) for changes to the running cluster.
+Set up K3s by hand on the Raspberry Pi 5. For changes to the running cluster,
+see the [Istio rollout notes](istio/README.md).
 
 ## Prepare the Pi
 
@@ -22,9 +22,9 @@ Bookworm workaround for a 16 KiB page-size issue affecting jemalloc.
 
 ## Mount the USB storage
 
-Use `lsblk --fs` to identify the ext4 filesystems. Replace the two UUID
-placeholders with the values for the intended disks. Add these entries to
-`/etc/fstab` alongside the existing boot and root mounts.
+Find the ext4 filesystem UUIDs with `lsblk --fs`. Fill in the two
+placeholders and add the entries to `/etc/fstab` alongside the boot and root
+mounts.
 
 ```fstab
 UUID=<RANCHER_UUID>                        /etc/rancher  ext4  defaults,nofail  0  2
@@ -46,9 +46,8 @@ for partition in 1 2 3 5 6; do
 done
 ```
 
-Check that each path is mounted from the expected filesystem before starting
-K3s or setting ownership. For a fresh mount, set the owner and mode on the
-mount root.
+Check each mount before starting K3s. Set these permissions on the root of
+each new filesystem.
 
 | Mount | Workload | UID:GID | Mode |
 | --- | --- | --- | --- |
@@ -56,9 +55,9 @@ mount root.
 | `/mnt/usb-sdb2` | Prometheus | `1000:2000` | `0770` |
 | `/mnt/usb-sdb5` | Jenkins | `1000:1000` | `0770` |
 
-For example, run `sudo chown 26:26 /mnt/usb-sdb1` and
-`sudo chmod 0770 /mnt/usb-sdb1` for CloudNativePG. The
-[existing PV manifests](kubectl/prod/pv.yaml) refer to the USB mount paths.
+For CloudNativePG, run `sudo chown 26:26 /mnt/usb-sdb1` and
+`sudo chmod 0770 /mnt/usb-sdb1`. The
+[PersistentVolume manifests](kubectl/prod/pv.yaml) use these mount paths.
 
 ## Configure K3s
 
@@ -78,7 +77,7 @@ data directory separately at `/var/lib/rancher/k3s`. Include that datastore
 and the workload volumes in backups. [K3s server options](https://docs.k3s.io/cli/server) ·
 [K3s backup and restore](https://docs.k3s.io/datastore/backup-restore)
 
-For a fresh install, set `K3S_VERSION` to the selected release and run:
+Set `K3S_VERSION` to the release you want to install on a fresh node.
 
 ```sh
 : "${K3S_VERSION:?Set K3S_VERSION to the selected K3s release}"
@@ -93,16 +92,16 @@ kubeconfig and set its server URL to the Pi's reachable HTTPS address.
 
 ### Reach the Kubernetes API over WARP
 
-Use a private management hostname such as `kube-api.kmontocam.com`. An
-OpenTofu-managed private hostname route sends TCP port 6443 through a dedicated
-tunnel to a `cloudflared` service on the Pi. Running the connector on the
-host keeps the management path available while K3s workloads restart.
+Give the API a private hostname such as `kube-api.kmontocam.com`. Declare
+a private hostname route in OpenTofu and run `cloudflared` on the Pi. The
+connector forwards TCP port 6443 to K3s and can keep running through a K3s
+restart.
 
-Add the management hostname to the K3s `tls-san` configuration and point the
-local kubeconfig at that HTTPS hostname on port 6443. Restrict the hostname
-and port to approved administrators in the existing Zero Trust organization.
-Kubernetes still authenticates the kubeconfig and checks RBAC. Keep this
-hostname in private DNS and verify reachability from an enrolled device.
+Add the hostname to the K3s `tls-san` setting and use its HTTPS URL on port
+6443 in your kubeconfig. Keep the hostname in private DNS and limit access
+to approved administrators in the existing Zero Trust organization.
+Kubernetes authenticates the client and enforces RBAC. Test from an enrolled
+device.
 [Cloudflare private hostname routing](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/private-net/cloudflared/connect-private-hostname/) ·
 [K3s server options](https://docs.k3s.io/cli/server)
 
@@ -126,9 +125,8 @@ management calls from OpenTofu.
 
 ### Publish an Internet-facing hostname
 
-For a public API, OpenTofu declares a published application route and a
-proxied DNS record. For example, a future cutover for `api.kmontocam.com`
-could use these values.
+Use a published application route and a proxied DNS record for a public
+API. A future `api.kmontocam.com` cutover could use these OpenTofu resources.
 
 | Cloudflare resource | Example |
 | --- | --- |

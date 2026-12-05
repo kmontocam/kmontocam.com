@@ -1,22 +1,26 @@
-terraform_binary = "tofu"
+include "platform" {
+  path = find_in_parent_folders("root.hcl")
+}
+
+terraform {
+  source = "${get_repo_root()}/infra/terragrunt/modules//kubernetes/istio-system"
+}
 
 inputs = {
   istiod_values = file("${get_repo_root()}/infra/kubernetes/istio/istiod-values.yaml")
 }
 
-generate "backend" {
-  path      = "backend.tf"
+generate "helm" {
+  path      = "helm-provider.tf"
   if_exists = "overwrite_terragrunt"
-  contents  = <<-EOF_BACKEND
-    terraform {
-      backend "s3" {
-        bucket              = "s3b-kmontocam-core-prod"
-        key                 = "tfstate/platform/rpi5-00/istio-system/terraform.tfstate"
-        region              = "us-east-1"
-        allowed_account_ids = ["156041422035"]
-        encrypt             = true
-        use_lockfile        = true
+  contents  = <<-EOF_PROVIDER
+    provider "helm" {
+      repository_config_path = "$${path.module}/repositories.yaml"
+
+      kubernetes = {
+        config_path    = pathexpand(var.kubeconfig_path)
+        config_context = var.kubeconfig_context
       }
     }
-  EOF_BACKEND
+  EOF_PROVIDER
 }
