@@ -109,7 +109,9 @@ device.
 
 ## Connect the Cloudflare tunnel
 
-Namitia runs `cloudflared` as a Deployment in K3s. The pod can resolve
+The current Namitia pilot runs `cloudflared` in its project namespace.
+The shared connector runs in `cloudflare` and can carry multiple project
+hostnames on its tunnel. A connector pod can resolve
 `*.svc.cluster.local` through cluster DNS and reach the private Istio
 Gateway. For WARP access, private DNS must resolve `api.namitia.dev` to
 the Gateway's ClusterIP from the connector. OpenTofu owns the Cloudflare

@@ -14,9 +14,16 @@ The Istio unit also configures the Helm provider.
 | --- | --- |
 | [`istio-system`](../../terragrunt/platform/rpi5-00/istio-system/terragrunt.hcl) | Gateway API resources and the Istio base and control-plane Helm releases |
 | [`private-gateway`](../../terragrunt/platform/rpi5-00/private-gateway/terragrunt.hcl) | Ingress namespace, private HTTPS listeners, internal DNS, and access-log policy |
+| [`cloudflared`](../../terragrunt/platform/rpi5-00/cloudflared/terragrunt.hcl) | Shared connector for public and private web hostnames |
 
 Each unit has a locked S3 state key under `tfstate/platform/rpi5-00/`.
 Terragrunt orders `istio-system` before `private-gateway`.
+
+The shared connector runs one replica in `cloudflare`. Create the
+`cloudflare/cluster-ingress-token` Secret with key `token` before applying
+the Deployment. The token belongs to the `rpi5-00-ingress` tunnel. Create
+the namespace with the connector unit's `kubectl_manifest.namespace` resource
+before adding the Secret.
 
 Project environments live in each project's repo. Namitia's dev unit,
 `infra/live/dev/cf-tunnel`, calls its `infra/modules/cf-tunnel` module and
@@ -25,8 +32,8 @@ state under `tfstate/namitia/`. The workload uses the `namitia` namespace
 on the shared cluster. [Namitia dev infrastructure PR](https://github.com/kmontocam/namitia/pull/258)
 
 Use the existing Cloudflare Zero Trust organization. Manage shared WARP
-enrollment rules and device profiles in a Cloudflare account unit. Keep
-each project's tunnel and private hostname routes with that project.
+enrollment rules and device profiles in a Cloudflare account unit. Projects
+own their hostname routes and can attach them to the core tunnel.
 Declare public DNS with the published application route. Use private DNS
 for WARP-only origins. The Cloudflare rollout can be reviewed separately
 from these K3s units.
