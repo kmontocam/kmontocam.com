@@ -1,7 +1,9 @@
 # Infrastructure
 
 See the [Raspberry Pi K3s setup](kubernetes/README.md) for host configuration,
-USB mounts, and Cloudflare tunnel credentials.
+USB mounts, and Cloudflare tunnel credentials. The
+[Cloudflare Terragrunt guide](terragrunt/cloudflare/README.md) covers adoption
+of the existing Zero Trust organization and tunnel.
 
 | Directory | Contents |
 | --- | --- |
