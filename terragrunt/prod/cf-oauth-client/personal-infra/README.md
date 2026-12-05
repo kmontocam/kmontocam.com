@@ -9,10 +9,10 @@ This unit uses the Cloudflare API through the REST provider. Cloudflare provider
 v5.29.0 and v5.30.0 set an unplanned client ID after creation, which OpenTofu
 rejects when saving the resource. [Cloudflare provider source](https://github.com/cloudflare/terraform-provider-cloudflare/blob/v5.30.0/internal/services/oauth_client/resource.go)
 
-## Create the client
+## Plan changes
 
 Sign in to AWS for the existing S3 state backend. Set `CLOUDFLARE_ACCOUNT_ID` to the
-personal account ID. For this apply, supply a temporary account-scoped
+personal account ID. Supply a temporary account-scoped
 token with **OAuth Client Read** and **OAuth Client Write** through the
 `TF_VAR_cloudflare_api_token` environment variable. OpenTofu treats the token as
 ephemeral. [Cloudflare client creation](https://developers.cloudflare.com/api/resources/iam/subresources/oauth_clients/methods/create/) ·
@@ -31,5 +31,6 @@ terragrunt run --working-dir "$unit" -- output -raw account_id
 
 Pass the two IDs to `cloudflare-auth login --client-id ... --account-id ...` in
 Namitia. Select only the personal Cloudflare account when approving access.
-Revoke the temporary API token after creation. Future changes to this unit
-require a credential with OAuth client permissions.
+The unit calls the shared OAuth client module and keeps its existing S3
+state key. OpenTofu moves the existing client to `restful_resource.this`.
+Expect an address move with no change to the client.

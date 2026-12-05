@@ -5,5 +5,5 @@ output "account_id" {
 
 output "client_id" {
   description = "OAuth client ID for browser sign-in."
-  value       = restful_resource.personal_infra.output.client_id
+  value       = restful_resource.this.output.client_id
 }

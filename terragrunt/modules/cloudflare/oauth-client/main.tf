@@ -1,4 +1,4 @@
-resource "restful_resource" "personal_infra" {
+resource "restful_resource" "this" {
   path            = "/accounts/${var.account_id}/oauth_clients"
   read_path       = "$(path)/$(body.client_id)"
   create_selector = "result"
@@ -7,18 +7,19 @@ resource "restful_resource" "personal_infra" {
   output_attrs    = ["client_id", "visibility"]
 
   body = {
-    client_name                = "kmontocam Infra"
-    grant_types                = ["authorization_code", "refresh_token"]
-    redirect_uris              = ["http://127.0.0.1:8977/callback"]
+    client_name = var.client_name
+    grant_types = ["authorization_code", "refresh_token"]
+    # The REST provider compares collection types in the saved request body.
+    redirect_uris              = [for uri in var.redirect_uris : uri]
     response_types             = ["code"]
-    scopes                     = ["argotunnel.read", "argotunnel.write", "offline_access"]
+    scopes                     = [for scope in var.scopes : scope]
     token_endpoint_auth_method = "none"
   }
 
   lifecycle {
     postcondition {
       condition     = self.output.visibility == "private"
-      error_message = "The personal Cloudflare OAuth client must have private visibility."
+      error_message = "The Cloudflare OAuth client must have private visibility."
     }
   }
 }
