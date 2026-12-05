@@ -15,13 +15,15 @@ its API Service, and its private Cloudflare tunnel configuration.
 3. Upgrade the observed K3s 1.31.5 installation one minor version at a time.
    Bring 1.31 to its latest patch, then take 1.32 and 1.33 in separate steps.
    Preserve the existing server options. After each step, check node readiness,
-   deployments, PVCs, Jenkins, the existing tunnel, and ingress-nginx traffic.
+   deployments, PVCs, the existing tunnel, and ingress-nginx traffic. Check
+   Jenkins against its pre-upgrade state and preserve its PVC.
    [K3s upgrades](https://docs.k3s.io/upgrades)
 4. Once K3s is at least 1.33, review the exact K3s and Istio patch versions.
    Install the Gateway API v1.6.1 standard CRDs, then the Istio 1.32.1 base and
    istiod Helm charts. Pass `istiod-values.yaml` to the istiod chart. The Gateway API controller
    creates the gateway Deployment and Service. Keep workload injection off
-   for this rollout.
+   for this rollout. Verify the Pi can pull the pinned Istio images before
+   scheduling the gateway.
    [Istio support matrix](https://istio.io/latest/docs/releases/supported-releases/) ·
    [Istio Gateway API](https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/) ·
    [Istio Helm charts](https://istio.io/latest/docs/setup/install/helm/)
@@ -57,7 +59,7 @@ Keep its client ID and S3 state key
 `tfstate/cf-oauth-client/personal-infra/terraform.tfstate` when moving the
 Terragrunt files. Namitia uses that client for operator sign-in.
 `devops.kmontocam.com` can get its own private WARP listener after Namitia.
-Keep Jenkins available for local ARM64 builds.
+Recover Jenkins and verify a local ARM64 build separately.
 
 ## Fluent Bit
 
