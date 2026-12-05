@@ -91,6 +91,21 @@ For remote access, copy `/etc/rancher/k3s/k3s.yaml` to a private local
 kubeconfig and set its server URL to the Pi's reachable HTTPS address.
 [K3s cluster access](https://docs.k3s.io/cluster-access)
 
+### Reach the Kubernetes API over WARP
+
+Use a private management hostname such as `kube-api.kmontocam.com`. An
+OpenTofu-managed private hostname route sends TCP port 6443 through a dedicated
+tunnel to a `cloudflared` service on the Pi. Running the connector on the
+host keeps the management path available while K3s workloads restart.
+
+Add the management hostname to the K3s `tls-san` configuration and point the
+local kubeconfig at that HTTPS hostname on port 6443. Restrict the hostname
+and port to approved administrators in the existing Zero Trust organization.
+Kubernetes still authenticates the kubeconfig and checks RBAC. Keep this
+hostname in private DNS and verify reachability from an enrolled device.
+[Cloudflare private hostname routing](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/private-net/cloudflared/connect-private-hostname/) ·
+[K3s server options](https://docs.k3s.io/cli/server)
+
 ## Connect the Cloudflare tunnel
 
 Namitia runs `cloudflared` as a Deployment in K3s. The pod can resolve

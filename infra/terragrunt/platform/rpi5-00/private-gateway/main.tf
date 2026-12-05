@@ -64,9 +64,9 @@ resource "kubectl_manifest" "private_gateway" {
           name  = local.gateway_options_name
         }
       }
-      listeners = [{
-        name     = "namitia-api"
-        hostname = "api.namitia.dev"
+      listeners = [for name, listener in var.listeners : {
+        name     = name
+        hostname = listener.hostname
         port     = 443
         protocol = "HTTPS"
         tls = {
@@ -74,7 +74,7 @@ resource "kubectl_manifest" "private_gateway" {
           certificateRefs = [{
             group = ""
             kind  = "Secret"
-            name  = "api-namitia-dev-tls"
+            name  = listener.tls_secret_name
           }]
         }
         allowedRoutes = {
@@ -83,7 +83,7 @@ resource "kubectl_manifest" "private_gateway" {
             from = "Selector"
             selector = {
               matchLabels = {
-                "kubernetes.io/metadata.name" = "namitia"
+                "kubernetes.io/metadata.name" = listener.namespace
               }
             }
           }

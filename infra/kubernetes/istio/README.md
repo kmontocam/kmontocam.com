@@ -1,8 +1,68 @@
-# Private Istio ingress
+# Shared Istio ingress
 
-The shared K3s cluster on `rpi5-00` uses a namespace per project. The core
-repo owns the Istio installation, Gateway, and gateway options. Namitia owns
-the `HTTPRoute`, API Service, and private Cloudflare tunnel configuration.
+The K3s cluster on `rpi5-00` uses a namespace per project. The core repo owns
+Istio and the shared gateways. Each project owns its `HTTPRoute` and Service.
+
+## Public service
+
+OpenTofu declares the proxied DNS record and the published application rule.
+Point that rule at the public Gateway's internal Service and preserve the request
+hostname. Add the project's `HTTPRoute` to select the backend.
+[Cloudflare Tunnel routing](https://developers.cloudflare.com/tunnel/concepts/routing/)
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant E as Cloudflare edge
+    box Kubernetes
+        participant C as cloudflared
+        participant G as Public Gateway
+        participant S as Public service
+    end
+
+    C->>E: Open outbound tunnel
+    Note over B,E: Proxied DNS points the public hostname to the tunnel
+    B->>E: HTTPS request for the public host
+    E->>C: Forward through the published application route
+    C->>G: Connect to the Gateway's internal Service
+    G->>S: Match the HTTPRoute and forward to the backend
+    S-->>G: Response
+    G-->>C: Response
+    C-->>E: Response over the tunnel
+    E-->>B: HTTPS response
+```
+
+## Private service
+
+OpenTofu declares the private hostname route and the WARP policy. Private DNS
+maps the hostname to the private Gateway's ClusterIP from the connector.
+The Gateway serves HTTPS and uses the hostname to select the project's route.
+[Cloudflare private hostname routing](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/private-net/cloudflared/connect-private-hostname/)
+
+```mermaid
+sequenceDiagram
+    participant D as Enrolled WARP device
+    participant E as Cloudflare Zero Trust
+    box Kubernetes
+        participant C as cloudflared
+        participant G as Private Gateway
+        participant S as Private service
+    end
+
+    C->>E: Open outbound tunnel
+    D->>E: Resolve the private hostname through WARP
+    E-->>D: Return a Gateway routing IP
+    D->>E: Connect over WARP
+    E->>E: Check the Gateway policy
+    E->>C: Forward through the private hostname route
+    C->>C: Resolve the hostname to the Gateway's ClusterIP
+    C->>G: Forward the HTTPS connection
+    G->>S: Terminate TLS and match the HTTPRoute
+    S-->>G: Response
+    G-->>C: Response
+    C-->>E: Response over the tunnel
+    E-->>D: Response over WARP
+```
 
 ## Prepare the node
 
@@ -21,11 +81,10 @@ The [K3s setup README](../README.md) covers the Pi boot settings and disk mounts
    Jenkins against its pre-upgrade state and preserve its PVC.
    [K3s upgrades](https://docs.k3s.io/upgrades)
 4. Once K3s is at least 1.33, review the exact K3s and Istio patch versions.
-   Install the Gateway API v1.6.1 standard CRDs, then the Istio 1.32.1 base and
-   istiod Helm charts. Pass `istiod-values.yaml` to the istiod chart. The Gateway API controller
-   creates the gateway Deployment and Service. Keep workload injection off
-   for this rollout. Verify the Pi can pull the pinned Istio images before
-   scheduling the gateway.
+   Review and apply the OpenTofu `istio-system` unit before the private gateway
+   unit. It installs the Gateway API v1.6.1 standard resources, then the Istio
+   1.32.1 base and control plane. The Gateway API controller creates the
+   gateway Deployment and Service. Verify that the Pi can pull the Istio images.
    [Istio support matrix](https://istio.io/latest/docs/releases/supported-releases/) ·
    [Istio Gateway API](https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/) ·
    [Istio Helm charts](https://istio.io/latest/docs/setup/install/helm/)
@@ -37,11 +96,13 @@ owns the namespace, Gateway, infrastructure ConfigMap, and Telemetry policy.
 It stores state in the shared S3 bucket at
 `tfstate/platform/rpi5-00/private-gateway/terraform.tfstate`.
 
-Use the kubeconfig and context for `rpi5-00`. After the Gateway API CRDs and
-Istio are ready, review the plan from the repository root.
+The `infra/terragrunt/platform/rpi5-00/istio-system` unit owns the Gateway API
+resources and Istio Helm releases. Review and apply it first. For both units,
+use the same kubeconfig and context for `rpi5-00`. Review the plan from the
+repository root.
 
 ```sh
-unit=infra/terragrunt/platform/rpi5-00/private-gateway
+unit=infra/terragrunt/platform/rpi5-00/istio-system
 terragrunt run --working-dir "$unit" -- init -lockfile=readonly
 terragrunt run --working-dir "$unit" -- plan \
   -var="kubeconfig_path=$KUBECONFIG_PATH" \
@@ -49,28 +110,31 @@ terragrunt run --working-dir "$unit" -- plan \
 ```
 
 Set `KUBECONFIG_PATH` to an absolute path and `KUBECONFIG_CONTEXT` to the Pi's
-context name. Manage those four Kubernetes resources through this unit.
+context name. After Istio is ready, use the same commands with
+`unit=infra/terragrunt/platform/rpi5-00/private-gateway`.
 
-## Namitia route
+## Attach a private route
 
-Once the unit creates `istio-ingress`, provision the Kubernetes TLS Secret
-`istio-ingress/api-namitia-dev-tls` with a client-trusted certificate for
-`api.namitia.dev`. Use DNS validation to keep the API private. Define the
-`HTTPRoute` in `namitia` with this parent and a backend ref to the API Service
-in the same namespace.
+The unit's `listeners` input holds each listener's hostname, TLS Secret name,
+and one allowed project namespace. Once the unit creates `istio-ingress`,
+provision the configured Secret there with a client-trusted certificate for
+the hostname. Use DNS validation to keep the origin private. The project
+defines its `HTTPRoute` in the allowed namespace and references its own Service.
+The first listener's settings are in the
+[Terragrunt unit](../../terragrunt/platform/rpi5-00/private-gateway/terragrunt.hcl).
 
 ```yaml
 parentRefs:
   - name: private
     namespace: istio-ingress
-    sectionName: namitia-api
+    sectionName: example-private-api
 hostnames:
-  - api.namitia.dev
+  - api.private.example
 ```
 
 The generated `private-istio.istio-ingress.svc.cluster.local:443` Service is
 ClusterIP. For an in-cluster connector, verify private DNS reaches the gateway
-IP and carries `api.namitia.dev` as TLS SNI and HTTP Host. A connector outside
+IP and carries the private hostname as TLS SNI and HTTP Host. A connector outside
 the cluster needs a separately verified private path to that Service. Check the
 Gateway's `Programmed` condition and the route's `Accepted` and `ResolvedRefs`
 conditions. Test TLS and API health from WARP and verify that off-WARP access
@@ -81,17 +145,19 @@ The shared personal Cloudflare OAuth client lives in
 Keep its client ID and S3 state key
 `tfstate/cf-oauth-client/personal-infra/terraform.tfstate` when moving the
 Terragrunt files. Namitia uses that client for operator sign-in.
-`devops.kmontocam.com` can get its own private WARP listener after Namitia.
-Recover Jenkins and verify a local ARM64 build separately.
+`devops.kmontocam.com` is a WARP-only hostname. When Jenkins is ready, move
+the hostname from the existing operator binding to a private hostname route.
+Retire the old public DNS record during that cutover and verify that public
+DNS no longer resolves it. Recover Jenkins and verify an ARM64 build separately.
 
 ## Fluent Bit
 
 The Gateway Deployment sets the existing Fluent Bit collection label.
 Gateway Telemetry writes JSON to stdout. The existing Kubernetes filter merges
 the fields into `data` and the PostgreSQL output stores the records. Check that
-a Namitia health request produces a record with the expected status and duration
+a private API health request produces a record with the expected status and duration
 and that ingress-nginx logs still arrive. The JSON format omits request URLs,
 headers, and client addresses. The site's live feed is a separate change.
 
 Verify the existing ingress, site, Jenkins, and shared workloads before and
-after the Namitia rollout. Stop the rollout if those checks fail.
+after the private rollout. Stop the rollout if those checks fail.

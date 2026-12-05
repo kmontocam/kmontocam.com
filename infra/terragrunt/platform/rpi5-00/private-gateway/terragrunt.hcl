@@ -1,5 +1,19 @@
 terraform_binary = "tofu"
 
+dependencies {
+  paths = ["../istio-system"]
+}
+
+inputs = {
+  listeners = {
+    namitia-api = {
+      hostname        = "api.namitia.dev"
+      namespace       = "namitia"
+      tls_secret_name = "api-namitia-dev-tls"
+    }
+  }
+}
+
 generate "backend" {
   path      = "backend.tf"
   if_exists = "overwrite_terragrunt"
