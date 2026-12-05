@@ -8,7 +8,8 @@ Each unit uses the same locked S3 backend as the K3s platform, with a key under
 | Unit | Resources |
 | --- | --- |
 | `personal/zero-trust` | Existing Zero Trust organization, default WARP profile, and Gateway settings |
-| `personal/tunnel` | Shared tunnel and its current proxied `api` and `devops` CNAMEs |
+| `personal/tunnel` | Existing tunnel and CNAMEs during cutover |
+| `personal/cluster-ingress` | Remotely managed tunnel for the projects on rpi5-00 |
 | `personal/certificate-dns/namitia.dev` | Account-owned DNS token for certificate validation in the Namitia zone |
 | `personal/private-hostnames` | WARP-only hostname routes for the shared platform. Starts with an empty route map. |
 
@@ -70,6 +71,14 @@ available until the public route has been verified through its replacement.
 [Cloudflare operator binding controller](https://github.com/adyanth/cloudflare-operator/blob/82772f50b7cc98106d62d8d42cbcf6113bc1ab48/internal/controller/tunnelbinding_controller.go)
 
 ## Public and private routes
+
+The shared in-cluster connector uses the token for `rpi5-00-ingress`.
+Projects use the unit's `tunnel_id` to attach their routes to the same
+tunnel. Namitia owns the route for `api.namitia.dev`.
+
+Verify the replacement connector through Istio before moving the existing
+public CNAMEs and WARP routes. After the routes pass their checks, retire
+the old bindings, connector, and operator.
 
 For a public Kubernetes hostname, declare a proxied CNAME to the remotely
 managed tunnel and publish that hostname in the tunnel's ingress
