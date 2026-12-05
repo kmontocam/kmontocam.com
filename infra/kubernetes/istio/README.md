@@ -1,8 +1,8 @@
 # Private Istio ingress
 
 The shared K3s cluster on `rpi5-00` uses a namespace per project. The core
-repo owns the Istio installation and Gateway. Namitia owns the `HTTPRoute`,
-its API Service, and its private Cloudflare tunnel configuration.
+repo owns the Istio installation, Gateway, and gateway options. Namitia owns
+the `HTTPRoute`, API Service, and private Cloudflare tunnel configuration.
 
 ## Prepare the node
 
@@ -28,11 +28,32 @@ its API Service, and its private Cloudflare tunnel configuration.
    [Istio Gateway API](https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/) ·
    [Istio Helm charts](https://istio.io/latest/docs/setup/install/helm/)
 
+## Manage the shared gateway
+
+The OpenTofu unit at `infra/terragrunt/platform/rpi5-00/private-gateway`
+owns the namespace, Gateway, infrastructure ConfigMap, and Telemetry policy.
+It stores state in the shared S3 bucket at
+`tfstate/platform/rpi5-00/private-gateway/terraform.tfstate`.
+
+Use the kubeconfig and context for `rpi5-00`. After the Gateway API CRDs and
+Istio are ready, review the plan from the repository root.
+
+```sh
+unit=infra/terragrunt/platform/rpi5-00/private-gateway
+terragrunt run --working-dir "$unit" -- init -lockfile=readonly
+terragrunt run --working-dir "$unit" -- plan \
+  -var="kubeconfig_path=$KUBECONFIG_PATH" \
+  -var="kubeconfig_context=$KUBECONFIG_CONTEXT"
+```
+
+Set `KUBECONFIG_PATH` to an absolute path and `KUBECONFIG_CONTEXT` to the Pi's
+context name. Manage those four Kubernetes resources through this unit.
+
 ## Namitia route
 
-Provision the `istio-ingress` namespace and the Kubernetes TLS Secret
+Once the unit creates `istio-ingress`, provision the Kubernetes TLS Secret
 `istio-ingress/api-namitia-dev-tls` with a client-trusted certificate for
-`api.namitia.dev`. Use DNS validation so the API can stay private. Define the
+`api.namitia.dev`. Use DNS validation to keep the API private. Define the
 `HTTPRoute` in `namitia` with this parent and a backend ref to the API Service
 in the same namespace.
 
@@ -70,9 +91,5 @@ a Namitia health request produces a record with the expected status and duration
 and that ingress-nginx logs still arrive. The JSON format omits request URLs,
 headers, and client addresses. The site's live feed is a separate change.
 
-Preview the Gateway resources locally with
-`kubectl kustomize infra/kubernetes/istio/private`. This directory is outside
-the existing cluster overlays. Review manifests against the upgraded cluster
-before applying the private Gateway. If validation fails, stop the Namitia
-rollout and leave the existing ingress, site, Jenkins, and shared workloads
-on their current paths.
+Verify the existing ingress, site, Jenkins, and shared workloads before and
+after the Namitia rollout. Stop the rollout if those checks fail.
