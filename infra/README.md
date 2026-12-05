@@ -9,17 +9,14 @@
 | `kubernetes/backend/` | API Kustomize bases and production overlay |
 | `jenkins/` | Job DSL and pipeline definitions from the previous Jenkins setup |
 
-Terragrunt generates the S3 state key relative to the production include file.
-The move to `infra/terragrunt` preserves those paths. For example, the site
-bucket still uses `tfstate/s3b/kmontocam.com/terraform.tfstate`.
+Terragrunt builds S3 state keys from each unit's path relative to the production
+include file. The site bucket uses `tfstate/s3b/kmontocam.com/terraform.tfstate`.
 
-The Kubernetes production overlays depend on local environment files listed
-in their `secretGenerator` entries. The cluster overlay depends on the
-`kmontocam` namespace declared in the API base.
+The production overlays read local environment files through `secretGenerator`.
+The API base declares the `kmontocam` namespace that the cluster overlay uses.
 
-The Jenkins definitions and the seed job entries in the operator Helm values
-describe the previous checkout and deployment paths. They are here for the
-cluster migration. The frontend pipeline predates the Vite build.
+The Jenkins job definitions and Helm seed jobs use the old checkout and
+deployment paths. The frontend pipeline predates Vite.
 
 ## Validate locally
 
