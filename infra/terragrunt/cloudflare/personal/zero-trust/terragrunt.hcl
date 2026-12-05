@@ -96,6 +96,13 @@ inputs = {
     enable_device_credential_authentication = false
     tunnel_protocol                         = ""
   }
+  gateway_device_settings = {
+    disable_for_time                      = 0
+    gateway_proxy_enabled                 = true
+    gateway_udp_proxy_enabled             = false
+    root_certificate_installation_enabled = false
+    use_zt_virtual_ip                     = false
+  }
   gateway_settings = {
     certificate = {
       id = "6ef11350-7743-4dcf-8bfd-8dfb2f40d015"

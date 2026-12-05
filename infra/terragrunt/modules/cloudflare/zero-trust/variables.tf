@@ -49,6 +49,18 @@ variable "gateway_settings" {
   nullable    = false
 }
 
+variable "gateway_device_settings" {
+  description = "Account-wide WARP device settings for Gateway forwarding and trusted certificates."
+  type = object({
+    disable_for_time                      = number
+    gateway_proxy_enabled                 = bool
+    gateway_udp_proxy_enabled             = bool
+    root_certificate_installation_enabled = bool
+    use_zt_virtual_ip                     = bool
+  })
+  nullable = false
+}
+
 variable "organization" {
   description = "Current settings of the existing Zero Trust organization."
   type = object({

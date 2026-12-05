@@ -61,3 +61,16 @@ resource "cloudflare_zero_trust_gateway_settings" "this" {
     prevent_destroy = true
   }
 }
+
+resource "cloudflare_zero_trust_device_settings" "main" {
+  account_id                            = var.account_id
+  disable_for_time                      = var.gateway_device_settings.disable_for_time
+  gateway_proxy_enabled                 = var.gateway_device_settings.gateway_proxy_enabled
+  gateway_udp_proxy_enabled             = var.gateway_device_settings.gateway_udp_proxy_enabled
+  root_certificate_installation_enabled = var.gateway_device_settings.root_certificate_installation_enabled
+  use_zt_virtual_ip                     = var.gateway_device_settings.use_zt_virtual_ip
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
