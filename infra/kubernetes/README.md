@@ -23,54 +23,75 @@ uses a 39-bit virtual address space, which prevents the stock Envoy
 binary from starting. See the [Istio kernel check](istio/README.md#prepare-the-node).
 [Raspberry Pi Bookworm issue #107](https://github.com/raspberrypi/bookworm-feedback/issues/107)
 
-## Mount the USB storage
+## Prepare and mount the USB drive
 
-Find the ext4 filesystem UUIDs with `lsblk --fs`. Fill in the two
-placeholders and add the entries to `/etc/fstab` alongside the boot and root
-mounts.
+Use one healthy USB drive, a GPT partition table, and one ext4 filesystem per
+mount. On a 57.74 GiB drive, create the partitions in this order and leave the
+remaining space unallocated. Use the filesystem labels to identify the volumes
+during setup and their UUIDs for persistent mounts.
+
+| Label | Size | Mount | Contents |
+| --- | ---: | --- | --- |
+| `rancher-config` | 2 GiB | `/etc/rancher` | K3s configuration and kubeconfig |
+| `postgres` | 24 GiB | `/mnt/postgres` | PostgreSQL data and WAL in `pgdata/` |
+| `garage` | 14 GiB | `/mnt/garage` | Object data in `data/` and metadata in `metadata/` |
+| `prometheus` | 8 GiB | `/mnt/prometheus` | Time-series data in `data/` |
+| Unallocated | About 9.7 GiB | | Future Jenkins storage or volume growth |
+
+Use `lsblk -o PATH,TRAN,SIZE,MODEL,SERIAL,FSTYPE,UUID,MOUNTPOINTS` to identify
+the target USB by model, serial, and full capacity before partitioning it.
+The Pi boots from microSD. After creating and formatting the four partitions,
+get their UUIDs with `lsblk --fs`. Add these entries to `/etc/fstab` and replace
+any previous entry for `/etc/rancher`. Leave the boot and root entries in place.
 
 ```fstab
-UUID=<RANCHER_UUID>                        /etc/rancher  ext4  defaults,nofail  0  2
-UUID=<USB_SDB1_UUID>                       /mnt/usb-sdb1 ext4  defaults,nofail  0  2
-UUID=af17c543-fe84-47ea-83b7-6d728ae185b7  /mnt/usb-sdb2 ext4  defaults,nofail  0  2
-UUID=ce2d0299-3d55-47c2-bf04-15511cf45224  /mnt/usb-sdb3 ext4  defaults,nofail  0  2
-UUID=ec002bd8-d99c-4ca3-ad7e-2119eb163222  /mnt/usb-sdb5 ext4  defaults,nofail  0  2
-UUID=8dfcdeb7-95b6-445e-b990-0ac253df196a  /mnt/usb-sdb6 ext4  defaults,nofail  0  2
+UUID=<RANCHER_UUID>    /etc/rancher    ext4  defaults,nofail  0  2
+UUID=<POSTGRES_UUID>   /mnt/postgres   ext4  defaults,nofail  0  2
+UUID=<GARAGE_UUID>     /mnt/garage     ext4  defaults,nofail  0  2
+UUID=<PROMETHEUS_UUID> /mnt/prometheus ext4  defaults,nofail  0  2
 ```
 
 ```sh
-sudo mkdir -p /etc/rancher /mnt/usb-sdb1 /mnt/usb-sdb2 /mnt/usb-sdb3 /mnt/usb-sdb5 /mnt/usb-sdb6
-sudo findmnt --verify
+sudo mkdir -p /etc/rancher /mnt/postgres /mnt/garage /mnt/prometheus
 sudo systemctl daemon-reload
-sudo mount -a
-findmnt --mountpoint /etc/rancher
-for partition in 1 2 3 5 6; do
-  findmnt --mountpoint "/mnt/usb-sdb${partition}"
+for target in /etc/rancher /mnt/postgres /mnt/garage /mnt/prometheus; do
+  mountpoint -q "$target" || sudo mount "$target" || break
+  findmnt --mountpoint "$target" --output TARGET,SOURCE,UUID
 done
 ```
 
-Check each mount before starting K3s. With `nofail`, a missing USB drive can
-leave an empty mount directory on the SD card. Confirm that `findmnt
---mountpoint` reports the intended USB filesystem before using a local PV.
-Set these permissions on the root of each new filesystem.
+Check every mounted UUID against `/etc/fstab` before creating data directories.
+Create workload directories only on the mounted filesystems. This keeps the
+local PV paths absent from the microSD when the USB is missing. Set ownership
+on the workload directories according to the container security context.
 
-| Mount | Workload | UID:GID | Mode |
-| --- | --- | --- | --- |
-| `/mnt/usb-sdb1` | CloudNativePG | `26:26` | `0770` |
-| `/mnt/usb-sdb2` | Prometheus | `1000:2000` | `0770` |
-| `/mnt/usb-sdb5` | Jenkins | `1000:1000` | `0770` |
+| Directory | UID:GID | Mode |
+| --- | --- | --- |
+| `/mnt/postgres/pgdata` | `26:26` | `0700` |
+| `/mnt/garage/data`, `/mnt/garage/metadata` | Garage runtime user and group | `0700` |
+| `/mnt/prometheus/data` | `1000:2000` in the existing deployment | `0770` |
 
-For CloudNativePG, run `sudo chown 26:26 /mnt/usb-sdb1` and
-`sudo chmod 0770 /mnt/usb-sdb1`. The
-[PersistentVolume manifests](kubectl/prod/pv.yaml) use these mount paths.
+Before deploying Prometheus on the new volume, set its claim size to fit
+the 8 GiB partition and set a 6 GB size retention limit to leave room for
+WAL and compaction. [Prometheus storage](https://prometheus.io/docs/prometheus/latest/storage/)
+
+The [legacy PV manifests](kubectl/prod/pv.yaml) still refer to `/mnt/usb-sdb*`.
+Move each claim to a volume configured for the new layout before retiring its
+old mount. A partition by itself does not migrate a workload.
 
 ### Namitia database volume
 
-The `local-storage` Terragrunt unit declares the `usb-local` StorageClass
-and reserves a 2 GiB volume for `namitia/namitia-db-1`. Verify that
-`findmnt --mountpoint /mnt/usb-sdb1` shows the expected USB UUID before
-creating `/mnt/usb-sdb1/namitia-db` with owner `26:26` and mode `0700`.
-Leave the existing PostgreSQL data directory in place.
+The [local-storage Terragrunt unit](../terragrunt/platform/rpi5-00/local-storage)
+declares the `usb-local` StorageClass and reserves the `namitia-db` PV for
+`namitia/namitia-db-1`. Once the new Postgres filesystem is mounted, create
+`/mnt/postgres/pgdata` with owner `26:26` and mode `0700`. Point the PV at that
+directory before deploying the database. The existing local PV path is
+immutable. Verify the old reservation is `Available` and the PVC is absent
+before replacing it through OpenTofu.
+
+CloudNativePG stores WAL with the data on this volume. Leave
+`spec.walStorage` unset. The PVC request and the partition capacity are
+independent. [CloudNativePG storage](https://cloudnative-pg.io/docs/1.30/storage/#volume-for-wal)
 
 The `cnpg` unit manages the existing `cnpg-system/cnpg-operator` Helm
 release. Use CloudNativePG 1.30.2 on K3s 1.35 with containerd 2.1 or later
@@ -78,6 +99,10 @@ for Namitia's PostgreSQL 18 and PGMQ image volume.
 [CloudNativePG image volume requirements](https://cloudnative-pg.io/documentation/current/imagevolume_extensions/)
 
 ## Configure K3s
+
+On an existing Pi, stop K3s before replacing the `/etc/rancher` mount and
+restore its node-specific configuration on the new filesystem before starting
+the service again. Check API readiness with `sudo k3s kubectl get --raw=/readyz`.
 
 Create `/etc/rancher/k3s` on the mounted filesystem and put this configuration
 in `/etc/rancher/k3s/config.yaml`.
