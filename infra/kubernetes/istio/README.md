@@ -142,19 +142,20 @@ database volume's USB mount before provisioning the Cluster.
 
 ## Manage the shared gateway
 
-From the repo root, plan both units with the kubeconfig for `rpi5-00`.
-Start with `istio-system`.
+The platform units use the same kubeconfig as `kubectl`. They read
+`KUBECONFIG`, or `~/.kube/config` if it is unset, and select the
+`rpi5-k3s-cluster` context. Set `KUBECONFIG_PATH` or
+`KUBECONFIG_CONTEXT` only when using a different file or context name.
+Keep paths absolute or relative to `~/`.
 
 ```sh
+kubectl --context rpi5-k3s-cluster get --raw=/readyz
 unit=infra/terragrunt/platform/rpi5-00/istio-system
 terragrunt run --working-dir "$unit" -- init -lockfile=readonly
-terragrunt run --working-dir "$unit" -- plan \
-  -var="kubeconfig_path=$KUBECONFIG_PATH" \
-  -var="kubeconfig_context=$KUBECONFIG_CONTEXT"
+terragrunt run --working-dir "$unit" -- plan
 ```
 
-Set `KUBECONFIG_PATH` to an absolute path and `KUBECONFIG_CONTEXT` to the Pi's
-context name. After Istio is ready, use the same commands with
+After Istio is ready, use the same commands with
 `unit=infra/terragrunt/platform/rpi5-00/private-gateway`.
 
 ## Attach a private route

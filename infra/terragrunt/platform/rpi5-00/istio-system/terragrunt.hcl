@@ -18,7 +18,7 @@ generate "helm" {
       repository_config_path = "$${path.module}/repositories.yaml"
 
       kubernetes = {
-        config_path    = pathexpand(var.kubeconfig_path)
+        config_paths   = local.kubeconfig_paths
         config_context = var.kubeconfig_context
       }
     }

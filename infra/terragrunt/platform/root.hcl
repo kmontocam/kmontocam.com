@@ -1,5 +1,10 @@
 terraform_binary = "tofu"
 
+inputs = {
+  kubeconfig_path    = coalesce(get_env("KUBECONFIG_PATH", ""), get_env("KUBECONFIG", ""), "~/.kube/config")
+  kubeconfig_context = coalesce(get_env("KUBECONFIG_CONTEXT", ""), "rpi5-k3s-cluster")
+}
+
 generate "backend" {
   path      = "backend.tf"
   if_exists = "overwrite_terragrunt"
@@ -33,18 +38,28 @@ generate "kubeconfig" {
     }
 
     variable "kubeconfig_path" {
-      description = "Absolute path to the kubeconfig for the target K3s cluster."
+      description = "Absolute kubeconfig paths for the target K3s cluster, separated by colons."
       type        = string
       nullable    = false
 
       validation {
-        condition     = startswith(pathexpand(var.kubeconfig_path), "/")
-        error_message = "Specify an absolute kubeconfig path."
+        condition = (
+          length(compact(split(":", var.kubeconfig_path))) > 0 &&
+          alltrue([
+            for path in compact(split(":", var.kubeconfig_path)) :
+            startswith(pathexpand(path), "/")
+          ])
+        )
+        error_message = "Specify absolute kubeconfig paths or paths beginning with ~/."
       }
     }
 
+    locals {
+      kubeconfig_paths = [for path in compact(split(":", var.kubeconfig_path)) : pathexpand(path)]
+    }
+
     provider "kubectl" {
-      config_path    = pathexpand(var.kubeconfig_path)
+      config_paths   = local.kubeconfig_paths
       config_context = var.kubeconfig_context
     }
   EOF_PROVIDER
