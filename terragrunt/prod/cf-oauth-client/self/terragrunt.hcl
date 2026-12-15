@@ -1,9 +1,3 @@
-include "cloudflare" {
-  path           = find_in_parent_folders("terragrunt.cloudflare.hcl")
-  expose         = true
-  merge_strategy = "no_merge"
-}
-
 locals {
   inventory_scopes = ["access-acct.read", "access.read", "dns.read", "teams.read"]
   dashboard_scopes = [
@@ -13,7 +7,8 @@ locals {
     "workers-scripts.write",
     "zone.read",
   ]
-  optional_scopes = concat(local.inventory_scopes, local.dashboard_scopes)
+  certificate_dns_scopes = ["account-api-tokens.write", "dns.write"]
+  optional_scopes        = concat(local.inventory_scopes, local.dashboard_scopes, local.certificate_dns_scopes)
 }
 
 terraform_binary = "tofu"
@@ -22,12 +17,22 @@ terraform {
   source = "${get_terragrunt_dir()}/../../../modules//cloudflare/oauth-client"
 }
 
-remote_state = merge(include.cloudflare.remote_state, {
-  config = merge(include.cloudflare.remote_state.config, {
-    key          = "tfstate/cf-oauth-client/personal-infra/terraform.tfstate"
-    use_lockfile = true
-  })
-})
+generate "backend" {
+  path      = "backend.tf"
+  if_exists = "overwrite_terragrunt"
+  contents  = <<-EOF_BACKEND
+    terraform {
+      backend "s3" {
+        bucket              = "s3b-kmontocam-core-prod"
+        key                 = "tfstate/cf-oauth-client/personal-infra/terraform.tfstate"
+        region              = "us-east-1"
+        allowed_account_ids = ["156041422035"]
+        encrypt             = true
+        use_lockfile        = true
+      }
+    }
+  EOF_BACKEND
+}
 
 generate "provider" {
   path      = "providers.tf"
