@@ -77,5 +77,10 @@ resource "helm_release" "ztunnel" {
   namespace = helm_release.istiod.namespace
   atomic    = true
 
+  set = [{
+    name  = "image"
+    value = var.ztunnel_image
+  }]
+
   depends_on = [helm_release.istio_cni]
 }
