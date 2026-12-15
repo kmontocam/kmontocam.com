@@ -4,8 +4,9 @@
 Cloudflare account. It uses PKCE and requests Cloudflare Tunnel Read and Write.
 The refresh grant uses `offline_access`. Cloudflare inventory sign-ins can also
 request optional read scopes for the Zero Trust organization, Access apps and
-policies, DNS records, and Zero Trust settings. Namitia's sign-in continues to
-request the tunnel scopes.
+policies, DNS records, and Zero Trust settings. Namitia's default login requests
+the tunnel scopes. Its dashboard login requests optional scopes for Workers,
+routes, zone lookup, Access policies, and WARP posture.
 [Cloudflare OAuth client settings](https://developers.cloudflare.com/api/resources/iam/subresources/oauth_clients/methods/create/)
 
 This unit uses the Cloudflare API through the REST provider. Cloudflare provider

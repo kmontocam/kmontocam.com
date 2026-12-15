@@ -6,6 +6,14 @@ include "cloudflare" {
 
 locals {
   inventory_scopes = ["access-acct.read", "access.read", "dns.read", "teams.read"]
+  dashboard_scopes = [
+    "access.write",
+    "teams.write",
+    "workers-routes.write",
+    "workers-scripts.write",
+    "zone.read",
+  ]
+  optional_scopes = concat(local.inventory_scopes, local.dashboard_scopes)
 }
 
 terraform_binary = "tofu"
@@ -41,6 +49,6 @@ inputs = {
   account_id      = get_env("CLOUDFLARE_ACCOUNT_ID", "")
   client_name     = "kmontocam Infra"
   redirect_uris   = ["http://127.0.0.1:8977/callback"]
-  scopes          = concat(["argotunnel.read", "argotunnel.write", "offline_access"], local.inventory_scopes)
-  optional_scopes = local.inventory_scopes
+  scopes          = concat(["argotunnel.read", "argotunnel.write", "offline_access"], local.optional_scopes)
+  optional_scopes = local.optional_scopes
 }
