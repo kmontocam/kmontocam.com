@@ -87,7 +87,7 @@ resource "kubectl_manifest" "private_gateway" {
   })
   server_side_apply = true
 
-  depends_on = [kubectl_manifest.gateway_options]
+  depends_on = [kubectl_manifest.gateway_options, kubectl_manifest.certificate]
 }
 
 resource "kubectl_manifest" "private_gateway_telemetry" {

@@ -12,6 +12,6 @@ dependencies {
 
 inputs = {
   account_id = get_env("CLOUDFLARE_ACCOUNT_ID", "")
-  hostname   = "devops.kmontocam.com"
+  hostname   = "jenkins.kmontocam.com"
   tunnel_id  = "0249596c-e7af-44d5-9834-b7f1011e3954"
 }

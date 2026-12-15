@@ -22,11 +22,5 @@ inputs = {
       },
       comment = "Managed by cloudflare-operator"
     },
-    "devops.kmontocam.com" = {
-      settings = {
-        flatten_cname = false
-      },
-      comment = "Managed by cloudflare-operator"
-    }
   }
 }

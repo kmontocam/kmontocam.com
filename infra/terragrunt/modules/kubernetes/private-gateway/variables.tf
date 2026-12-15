@@ -1,3 +1,14 @@
+variable "certificate" {
+  description = "DNS names and the cert-manager settings for the platform HTTPS certificate."
+  type = object({
+    dns_names    = set(string)
+    dns_zone     = string
+    secret_name  = string
+    token_secret = string
+  })
+  nullable = false
+}
+
 variable "listeners" {
   description = "Private HTTPS listeners by name, with their permitted route namespace and TLS Secret in istio-ingress."
   type = map(object({
