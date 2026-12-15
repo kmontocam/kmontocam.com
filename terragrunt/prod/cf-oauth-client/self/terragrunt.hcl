@@ -24,6 +24,7 @@ terraform {
 
 remote_state = merge(include.cloudflare.remote_state, {
   config = merge(include.cloudflare.remote_state.config, {
+    key          = "tfstate/cf-oauth-client/personal-infra/terraform.tfstate"
     use_lockfile = true
   })
 })
