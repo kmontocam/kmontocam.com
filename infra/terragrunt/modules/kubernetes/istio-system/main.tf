@@ -50,3 +50,32 @@ resource "helm_release" "istiod" {
   atomic    = true
   values    = [var.istiod_values]
 }
+
+resource "helm_release" "istio_cni" {
+  name      = "istio-cni"
+  chart     = "${local.istio_repository}/cni-${local.istio_version}.tgz"
+  version   = local.istio_version
+  namespace = helm_release.istiod.namespace
+  atomic    = true
+
+  set = [
+    {
+      name  = "profile"
+      value = "ambient"
+    },
+    {
+      name  = "global.platform"
+      value = "k3s"
+    },
+  ]
+}
+
+resource "helm_release" "ztunnel" {
+  name      = "ztunnel"
+  chart     = "${local.istio_repository}/ztunnel-${local.istio_version}.tgz"
+  version   = local.istio_version
+  namespace = helm_release.istiod.namespace
+  atomic    = true
+
+  depends_on = [helm_release.istio_cni]
+}

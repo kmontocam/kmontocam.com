@@ -1,3 +1,5 @@
+profile: ambient
+
 meshConfig:
   extensionProviders:
     - name: private-gateway-json
