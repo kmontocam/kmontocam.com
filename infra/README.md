@@ -1,7 +1,8 @@
 # Infrastructure
 
 The [K3s cluster](kubernetes/README.md) on `rpi5-00` hosts project workloads
-and the [private Istio Gateway](kubernetes/istio/README.md).
+and the [private Istio Gateway](kubernetes/istio/README.md). [Cloudflare Zero
+Trust](terragrunt/cloudflare/README.md) connects enrolled devices to the cluster.
 
 | Directory | Contents |
 | --- | --- |
