@@ -16,7 +16,10 @@ Jenkins uses a 1 GiB local volume for the controller in the `jenkins`
 namespace. The [Jenkins dashboard](https://devops.kmontocam.com/) is
 reachable over personal WARP. Jenkins Configuration as Code defines the
 controller and Kubernetes agents. Builds run in disposable ARM64 pods with
-memory-backed workspaces. The [site pipeline](jenkins/site.Jenkinsfile)
+memory-backed workspaces.
+
+The `deployer` agent mounts a short-lived Kubernetes token for `kubectl`.
+Each project grants the agent access through a RoleBinding in its namespace. The [site pipeline](jenkins/site.Jenkinsfile)
 archives the Vite build.
 
 The deployment reads project listeners, database access rules, and Jenkins
