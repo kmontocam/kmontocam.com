@@ -59,6 +59,58 @@ agent:
   runAsUser: 1000
   runAsGroup: 1000
 
+additionalAgents:
+  deployer:
+    podName: deployer
+    componentName: deployer
+    customJenkinsLabels:
+      - deployer
+    nodeUsageMode: EXCLUSIVE
+    serviceAccount: deployer
+    yamlTemplate: |-
+      apiVersion: v1
+      kind: Pod
+      spec:
+        automountServiceAccountToken: false
+        volumes:
+          - name: kubernetes-api
+            projected:
+              sources:
+                - serviceAccountToken:
+                    path: token
+                    expirationSeconds: 600
+                - configMap:
+                    name: kube-root-ca.crt
+                    items:
+                      - key: ca.crt
+                        path: ca.crt
+        containers:
+          - name: kubectl
+            image: docker.io/alpine/k8s:1.35.11@sha256:be3e72d367419349b77ac6bae2cbb3106f475db746a4b2abad80684d429bd9c2
+            command: ["sleep", "infinity"]
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 1000
+              runAsGroup: 1000
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+              seccompProfile:
+                type: RuntimeDefault
+            volumeMounts:
+              - name: kubernetes-api
+                mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                readOnly: true
+
+extraObjects:
+  deployer:
+    apiVersion: v1
+    kind: ServiceAccount
+    metadata:
+      name: deployer
+      namespace: jenkins
+    automountServiceAccountToken: false
+
 serviceAccountAgent:
   create: true
   automountServiceAccountToken: false
