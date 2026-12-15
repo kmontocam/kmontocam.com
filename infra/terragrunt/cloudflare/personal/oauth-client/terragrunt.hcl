@@ -1,4 +1,12 @@
+include "cloudflare" {
+  path           = find_in_parent_folders("root.hcl")
+  expose         = true
+  merge_strategy = "no_merge"
+}
+
 locals {
+  account = read_terragrunt_config(find_in_parent_folders("account.hcl")).locals
+
   inventory_scopes = ["access-acct.read", "access.read", "dns.read", "teams.read"]
   dashboard_scopes = [
     "access.write",
@@ -11,27 +19,14 @@ locals {
   optional_scopes        = concat(local.inventory_scopes, local.dashboard_scopes, local.certificate_dns_scopes)
 }
 
-terraform_binary = "tofu"
-
 terraform {
-  source = "${get_terragrunt_dir()}/../../../modules//cloudflare/oauth-client"
+  source = "${get_repo_root()}/infra/terragrunt/modules//cloudflare/oauth-client"
 }
 
 generate "backend" {
-  path      = "backend.tf"
-  if_exists = "overwrite_terragrunt"
-  contents  = <<-EOF_BACKEND
-    terraform {
-      backend "s3" {
-        bucket              = "s3b-kmontocam-core-prod"
-        key                 = "tfstate/cf-oauth-client/personal-infra/terraform.tfstate"
-        region              = "us-east-1"
-        allowed_account_ids = ["156041422035"]
-        encrypt             = true
-        use_lockfile        = true
-      }
-    }
-  EOF_BACKEND
+  path      = include.cloudflare.generate.backend.path
+  if_exists = include.cloudflare.generate.backend.if_exists
+  contents  = include.cloudflare.generate.backend.contents
 }
 
 generate "provider" {
@@ -52,7 +47,7 @@ generate "provider" {
 }
 
 inputs = {
-  account_id      = get_env("CLOUDFLARE_ACCOUNT_ID", "")
+  account_id      = local.account.account_id
   client_name     = "kmontocam Infra"
   redirect_uris   = ["http://127.0.0.1:8977/callback"]
   scopes          = concat(["argotunnel.read", "argotunnel.write", "offline_access"], local.optional_scopes)
