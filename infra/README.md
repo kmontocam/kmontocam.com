@@ -11,11 +11,8 @@ The [Istio Gateway](kubernetes/istio/README.md) terminates HTTPS.
 Each project owns the route that selects its backend Service. The [Cloudflare configuration](terragrunt/cloudflare/README.md) defines the personal WARP organization and shared tunnel.
 
 [Grafana](https://grafana.kmontocam.com/) uses the same private WARP ingress.
-On the Pi, the [Grafana socket](kubernetes/rpi5-00/grafana-private.socket) listens
-on the K3s pod bridge and its [service](kubernetes/rpi5-00/grafana-private.service)
-forwards requests to Grafana on loopback. Install both units in
-`/etc/systemd/system`, run `systemctl daemon-reload`, and enable
-`grafana-private.socket`. The Gateway's cert-manager issuer uses the
+Its HTTPRoute points to a ClusterIP Service on the pod network. The Gateway's
+cert-manager issuer uses the
 `kmontocam-cert-manager-dns` Secret in `istio-ingress`. Its `api-token` key
 holds a Cloudflare token with DNS write and zone read for `kmontocam.com`.
 
