@@ -34,17 +34,6 @@ resource "kubectl_manifest" "gateway_options" {
           type = "ClusterIP"
         }
       })
-      deployment = yamlencode({
-        spec = {
-          template = {
-            metadata = {
-              labels = {
-                "devops.kmontocam.com/parse-logs" = "true"
-              }
-            }
-          }
-        }
-      })
     }
   })
   server_side_apply = true

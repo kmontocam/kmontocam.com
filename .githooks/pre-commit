@@ -1,0 +1,9 @@
+#!/bin/sh
+# Check the index, including partial commits. Skip binary files.
+if git grep --cached -IlF -e "$(printf '\302\267')" -- >&2; then
+    echo "Remove the middle dot (U+00B7) from the files listed above." >&2
+    exit 1
+else
+    status=$?
+    [ "$status" -eq 1 ] || exit "$status"
+fi
