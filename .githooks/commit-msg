@@ -1,0 +1,8 @@
+#!/bin/sh
+if grep -Fq -e "$(printf '\302\267')" "$1"; then
+    echo "Remove the middle dot (U+00B7) from the commit message." >&2
+    exit 1
+else
+    status=$?
+    [ "$status" -eq 1 ] || exit "$status"
+fi

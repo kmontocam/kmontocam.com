@@ -1,19 +1,15 @@
 # kmontocam.com
 
-Personal site, API, and infrastructure for `kmontocam.com` and its subdomains.
+Vite builds the [website](apps/web/README.md) as static files for Cloudflare Pages.
+It chooses English or Spanish from the visitor's saved preference or browser
+settings. The site works without the API.
 
-| Directory | Contents |
-| --- | --- |
-| [`apps/web`](apps/web) | Vite site and public assets |
-| [`services/backend`](services/backend) | Axum API, PostgreSQL migrations, and local Compose stack |
-| [`infra`](infra) | Terragrunt units, Kubernetes manifests, and Jenkins configuration |
+The [API](services/backend/README.md) uses Axum and PostgreSQL.
+The [infrastructure overview](infra/README.md) describes how private
+services share the Raspberry Pi.
 
-Run the site from the repository root with Node.js 22 and pnpm 12.
+## Git hooks
 
-```sh
-pnpm --dir apps/web install --frozen-lockfile
-pnpm --dir apps/web dev
-```
-
-The site builds without the API. See the [Pages build settings](apps/web/README.md)
-and the [infrastructure notes](infra/README.md).
+The [Git hooks](.githooks/) reject the middle dot `U+00B7` in staged text
+and commit messages. They run in clones where `core.hooksPath` points to
+`.githooks`.

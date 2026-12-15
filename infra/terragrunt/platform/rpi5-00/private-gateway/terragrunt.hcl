@@ -15,5 +15,11 @@ locals {
 }
 
 inputs = {
-  listeners = local.projects.listeners
+  listeners = merge(local.projects.listeners, {
+    jenkins = {
+      hostname        = "devops.kmontocam.com"
+      namespace       = "jenkins"
+      tls_secret_name = "devops-kmontocam-com-tls"
+    }
+  })
 }

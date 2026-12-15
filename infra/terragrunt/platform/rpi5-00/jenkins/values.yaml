@@ -1,0 +1,68 @@
+controller:
+  image:
+    tag: 2.580.3-jdk25
+    pullPolicy: IfNotPresent
+  admin:
+    createSecret: false
+    existingSecret: jenkins-ci-admin
+  numExecutors: 0
+  executorMode: EXCLUSIVE
+  agentListenerEnabled: false
+  javaOpts: "-Xms256m -Xmx768m"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 1280Mi
+  installPlugins:
+    - kubernetes:4565.v6759d0070e3d
+    - workflow-aggregator:608.v67378e9d3db_1
+    - git:5.11.1
+    - configuration-as-code:2160.v83dd55ee0c65
+    - job-dsl:3759.v91c1108cc4dd
+    - pipeline-model-api:2.2296.vdf475b_647b_d8
+    - pipeline-model-definition:2.2296.vdf475b_647b_d8
+    - pipeline-model-extensions:2.2296.vdf475b_647b_d8
+    - pipeline-stage-step:345.va_96187909426
+    - workflow-job:1624.ve973eb_34e031
+  installLatestPlugins: false
+  JCasC:
+    defaultConfig: true
+  disableRememberMe: true
+  jenkinsUrl: https://devops.kmontocam.com/
+  httpRoute:
+    enabled: true
+    hostnames:
+      - devops.kmontocam.com
+    parentRefs:
+      - name: private
+        namespace: istio-ingress
+        sectionName: jenkins
+  ingress:
+    enabled: false
+  sidecars:
+    configAutoReload:
+      enabled: false
+  testEnabled: false
+
+agent:
+  image:
+    tag: 3398.v6017b_7079644-1-jdk25
+  containerCap: 1
+  websocket: true
+  jenkinsUrl: http://jenkins-ci.jenkins.svc.cluster.local:8080/
+  nodeSelector:
+    kubernetes.io/arch: arm64
+  showRawYaml: false
+  runAsUser: 1000
+  runAsGroup: 1000
+
+serviceAccountAgent:
+  create: true
+  automountServiceAccountToken: false
+
+persistence:
+  storageClass: local-path
+  size: 1Gi
