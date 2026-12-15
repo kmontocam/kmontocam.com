@@ -3,3 +3,9 @@ variable "istiod_values" {
   type        = string
   nullable    = false
 }
+
+variable "ztunnel_image" {
+  description = "Digest-pinned ztunnel OCI image."
+  type        = string
+  nullable    = false
+}
