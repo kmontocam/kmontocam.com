@@ -1,0 +1,13 @@
+meshConfig:
+  extensionProviders:
+    - name: private-gateway-json
+      envoyFileAccessLog:
+        path: /dev/stdout
+        logFormat:
+          labels:
+            ts: "%START_TIME%"
+            method: "%REQ(:METHOD)%"
+            status: "%RESPONSE_CODE%"
+            duration_ms: "%DURATION%"
+            bytes_sent: "%BYTES_SENT%"
+            response_flags: "%RESPONSE_FLAGS%"

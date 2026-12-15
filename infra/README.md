@@ -1,5 +1,8 @@
 # Infrastructure
 
+The [K3s cluster](kubernetes/README.md) on `rpi5-00` hosts project workloads
+and the [private Istio Gateway](kubernetes/istio/README.md).
+
 | Directory | Contents |
 | --- | --- |
 | `terragrunt/` | AWS and Cloudflare Terragrunt units. The units use the shared `terraform-aws` and `terraform-cf` modules. |
