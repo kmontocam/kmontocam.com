@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google-site-verification" content="TvF8p2Ztf8pbT-6atglpUmE24c1kOcI57XechGYvY1o" />
+    <link href="/src/style.css" rel="stylesheet" />
+
+    <meta name="robots" content="noindex" />
+    <title>kmontocam</title>
+
+    <link rel="mask-icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180x180.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" type="image/png" href="/icons/favicon.png" />
+    <script type="module" src="/src/main.js"></script>
+
+    <meta name="description" content="Kevin Montoya's personal web page" />
+    <meta name="author" content="Kevin Montoya" />
+    <meta name="copyright" content="2025 Kevin Montoya" />
+    <meta
+      name="viewport"
+      content="width=device-width, height=device-height, initial-scale=1.0, minimum-scale=1.0"
+    />
+  </head>
+  <body
+    class="m-0 p-0 font-family-sans-serif text-base/normal bg-white text-black dark:bg-[#161616] dark:text-white min-h-screen"
+  >
+    <header
+      class="border-b top-0 bg-white dark:bg-[#202020] border-[#e4e4e4] dark:border-[#323232]"
+    >
+      <nav class="flex items-center p-4">
+        <a
+          class="leading-0 text-inherit no-underline"
+          href="#"
+          data-close-menu
+        >
+          <div class="inline-flex items-center gap-2"><%- kevinIcon %></div>
+        </a>
+        <div class="inline-flex ml-auto">
+          <div class="pr-3 hidden sm:flex">
+            <ul class="bg-white m-0 p-0 overflow-hidden list-none dark:bg-[#202020]">
+              <li
+                class="group inline-flex items-center px-3 py-0 rounded-lg transition-colors duration-100 ease-in hover:bg-[#f4f4f4] dark:hover:bg-[#363636] gap-2 cursor-pointer"
+                id="nav-kmontocam"
+              >
+                kmontocam <%- chevronDownIcon %> <%- chevronUpIcon %>
+                <nav>
+                  <ul
+                    class="invisible bg-white absolute -translate-x-31 top-7 mt-4 p-2 shadow-sm opacity-0 transition-opacity duration-200 ease-in-out group-hover:visible group-hover:opacity-[1] dark:bg-[#202020] rounded-lg"
+                  >
+                    <li
+                      class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100 ease-in"
+                    >
+                      <a href="/">
+                        <span class="font-mono font-bold block"> root </span>
+                        <span
+                          class="block"
+                          data-i18n="live-nav-pages-root"
+                        >
+                          Me space
+                        </span>
+                      </a>
+                    </li>
+                    <li
+                      class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100"
+                    >
+                      <a href="/live/">
+                        <span class="font-bold block"> live </span>
+                        <span
+                          class="block"
+                          data-i18n="live-nav-pages-live"
+                        >
+                          This page
+                        </span>
+                      </a>
+                    </li>
+                    <li
+                      class="px-2 py-1 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] cursor-pointer rounded-lg transition-colors duration-100"
+                    >
+                      <a href="https://mle.kmontocam.com/">
+                        <span class="font-bold block"> mle </span>
+                        <span
+                          class="block"
+                          data-i18n="live-nav-pages-mle"
+                        >
+                          Guide on Machine Learning Engineering
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                </nav>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <select
+          data-language
+          aria-label="Language"
+          class="ml-auto mr-3 rounded-lg bg-transparent px-2 py-1 text-sm dark:bg-[#202020]"
+        >
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+        </select>
+        <div class="flex sm:hidden">
+          <label>
+            <input type="checkbox" class="peer hidden" id="toggle-menu" />
+            <%- hamburgerIcon %> <%- closeIcon %>
+            <div
+              class="peer-checked:visible absolute top-16 left-0 w-full text-left invisible dark:bg-[#202020] bg-white"
+              id="options-list"
+            >
+              <span
+                data-i18n="mobile-nav-pages"
+                class="font-bold px-4"
+              >
+                Pages
+              </span>
+              <ul class="px-2 py-0 my-4">
+                <a href="/">
+                  <li
+                    class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
+                    data-close-menu
+                  >
+                    <span class="font-mono font-bold block"> root </span>
+                    <span
+                      class="block"
+                      data-i18n="live-nav-pages-root"
+                    >
+                      Me space
+                    </span>
+                  </li>
+                </a>
+                <a href="/live/">
+                  <li
+                    class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
+                    data-close-menu
+                  >
+                    <span class="font-bold block"> live </span>
+                    <span
+                      class="block"
+                      data-i18n="live-nav-pages-live"
+                    >
+                      This page
+                    </span>
+                  </li>
+                </a>
+                <a href="https://mle.kmontocam.com/">
+                  <li
+                    class="px-2 hover:bg-[#f4f4f4] dark:hover:bg-[#363636] rounded-lg transition-colors duration-100 ease-in"
+                    data-close-menu
+                  >
+                    <span class="font-bold block"> mle </span>
+                    <span
+                      class="block"
+                      data-i18n="live-nav-pages-mle"
+                    >
+                      Guide on Machine Learning Engineering
+                    </span>
+                  </li>
+                </a>
+              </ul>
+            </div>
+          </label>
+        </div>
+      </nav>
+    </header>
+    <main class="flex flex-col px-8">
+      <section class="my-4 mx-0 text-center items-center">
+        <h1 class="font-mono text-[64px] font-bold leading-[1em] my-11">mazaGraph</h1>
+        <script type="module" src="/mazatlan/main.js">
+          /**
+           * sigma.js graph visualization
+           */
+        </script>
+        <div
+          id="sigma-container"
+          class="hidden h-[64vh] mx-[8vw] border border-[#e4e4e4] dark:border-[#323232] rounded-lg shadow-md sm:block"
+        ></div>
+        <div class="block mx-[8vw] sm:hidden">
+          <span class="text-xl max-w-[1024px] text-[#161616] dark:text-[#e9e9e9] py-5" data-i18n="mobile-graph-hint">
+            Hey! Sorry, there is no enough space to render the canvas. If you are on mobile, try
+            rotating your phone sideways or zooming out in your browser.
+          </span>
+        </div>
+      </section>
+    </main>
+    <footer
+      class="bg-white border-t border-t-[#e4e4e4] dark:bg-[#202020] dark:border-t-[#323232] flex items-center p-4 flex-wrap max-[466px]:flex-col max-[466px]:text-center sticky top-[100vh]"
+    >
+      <div class="py-4">
+        <p>© 2025 Kevin Montoya.</p>
+      </div>
+      <div class="inline-flex ml-auto flex-wrap max-[466px]:ml-0 max-[466px]:items-center">
+        <ul>
+          <a class="text-inherit no-underline" href="mailto:me@kmontocam.com">
+            <li
+              class="hover:bg-[#f4f4f4] dark:hover:bg-[#363636] inline-block p-2 rounded-lg transition-colors duration-100 ease-in"
+            >
+              <%- mailIcon %>
+            </li>
+          </a>
+          <a class="text-inherit no-underline" href="https://www.linkedin.com/in/kmontocam/">
+            <li
+              class="group hover:bg-[#f4f4f4] dark:hover:bg-[#363636] inline-block p-2 rounded-lg transition-colors duration-100 ease-in"
+            >
+              <%- linkedinIcon %>
+            </li>
+          </a>
+          <a class="text-inherit no-underline" href="https://github.com/kmontocam">
+            <li
+              class="hover:bg-[#f4f4f4] dark:hover:bg-[#363636] inline-block p-2 rounded-lg transition-colors duration-100 ease-in"
+            >
+              <%- githubIcon %>
+            </li>
+          </a>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

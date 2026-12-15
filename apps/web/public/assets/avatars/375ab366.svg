@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+<path
+  id="right-eyebrow"
+  fill="none"
+  stroke="#000000"
+  stroke-width="24"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 733.8 310.4 C 733.8 310.4 799.1 268.4 888.9 294.1"/>
+<path
+  id="left-eyebrow"
+  fill="none"
+  stroke="#000000"
+  stroke-width="24"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 616.9 315.2 C 615.9 313.7 511.8 272.4 425.3 334.3"/>
+<path
+  id="dress"
+  fill="none"
+  stroke="#000000"
+  stroke-width="24"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 541.2 1011.5 C 541.2 1011.5 600.1 984.1 600.6 881.3 C 600.6 881.3 621.5 836.1 638.9 881.3 C 638.9 881.3 661.4 837.5 684.9 875.5 C 684.9 875.5 705.3 832 726.1 868.8 C 726.1 868.8 755.5 818.6 776.9 864 C 798.2 909.5 777.8 898.5 837.2 962.7"/>
+<path
+  id="neck"
+  fill="none"
+  stroke="#000000"
+  stroke-width="24"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 776.9 864 C 755.5 818.6 726.1 868.8 726.1 868.8 C 705.3 832 684.9 875.5 684.9 875.5 C 661.4 837.5 638.9 881.3 638.9 881.3 C 621.5 836.1 600.6 881.3 600.6 881.3 C 600.6 881.3 607.5 824.8 600.6 823.8 C 593.7 822.8 708.7 838.2 770.2 789.3 L 776.9 864 Z"/>
+<path
+  id="face"
+  fill="none"
+  stroke="#000000"
+  stroke-width="24"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 909.1 550.8 C 895.5 687.6 770.2 789.3 770.2 789.3 C 708.9 838.2 594.1 822.8 600.9 823.8 C 600.9 823.8 541.5 808.7 477.2 763.2 C 430.7 730.3 381.6 681.6 350.6 611.1 C 350.6 611.1 332.5 663 303.7 619.8 C 274.9 576.5 240.5 492.4 270.1 479 C 299.8 465.5 306.5 503.1 319 494.3 C 326.6 488.9 339.1 462.8 347.1 424.7 C 352.2 400.3 355.4 371 354.4 339.1 C 354.4 339.1 537 307.3 630.3 128.4 C 630.3 128.4 756.7 282.2 981.9 218.4"/>
+<path
+  id="hair"
+  fill="#000000"
+  fill-rule="evenodd"
+  stroke="#000000"
+  stroke-width="24"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 477.2317 763.2384 C 430.6849 730.3435 381.5739 681.5639 350.5931 611.1431 C 350.5931 611.1431 332.4504 662.999 303.6558 619.7643 C 274.8611 576.5295 240.4746 492.3752 270.1291 478.9523 C 299.7836 465.5294 306.493 503.1027 318.9822 494.2787 C 326.6007 488.8962 339.0892 462.789 347.0758 424.6688 C 352.182 400.2969 355.4481 371.0144 354.4247 339.0982 C 354.4247 339.0982 537.0302 307.3492 630.3012 128.3592 C 630.3012 128.3592 756.6883 282.1819 981.8522 218.4022 C 981.8522 218.4022 905.8937 228.6616 877.4406 128.3592 C 846.4296 19.0402 527.5857 -60.5448 374.5407 118.7802 C 374.5407 118.7802 226.1756 23.8005 136.9804 128.3592 C 47.7851 232.918 30.113 341.4917 138.8962 493.3209 C 138.8962 493.3209 158.6067 568.6084 84.2956 646.5856 C 9.9845 724.5627 183.1249 841.2984 188.7072 881.2722 C 188.7072 881.2722 221.7901 992.6092 141.7699 928.2095 C 89.2951 885.9783 107.8925 968.766 161.8859 1002.9261 C 161.8859 1002.9261 303.2896 1075.7452 346.7614 955.0309 C 346.7614 955.0309 372.7504 876.4587 346.7614 825.7137 C 308.5818 751.1658 477.2317 763.2384 477.2317 763.2384 Z"/>
+<path
+  id="hair-1"
+  fill="none"
+  stroke="#000000"
+  stroke-width="16"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 347.0758 424.6688 C 347.0758 424.6688 387.429 543.9222 346.7614 521.1001"/>
+<path
+  id="left-eyelash-1"
+  fill="none"
+  stroke="#000000"
+  stroke-width="12"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 473.2 397.5 C 473.2 397.5 459.3 405.7 437.8 388.9"/>
+<path
+  id="left-eyelash-2"
+  fill="none"
+  stroke="#000000"
+  stroke-width="12"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 494.5 379.7 C 494.5 379.7 470.7 390.8 456 372.6"/>
+<path
+  id="left-eyeball"
+  fill="#000000"
+  fill-rule="evenodd"
+  stroke="#000000"
+  stroke-width="7.663237"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 549.8 370.5 C 563.6 380.9 575.9 402.1 543.9 422 C 528.5 431.6 507 417.2 507.7 392.1 C 508.2 373.6 522.4 349.9 549.8 370.5 Z"/>
+<path
+  id="right-eyelash-2"
+  fill="none"
+  stroke="#000000"
+  stroke-width="12"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 881.3 394.7 C 881.3 394.7 892.2 395.2 906.2 378.4"/>
+<path
+  id="left-cheek"
+  fill="none"
+  stroke="#000000"
+  stroke-width="18"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 567.1 603.5 C 567.1 603.5 561 615.5 552.6 626.1 C 546.3 634.1 538.8 641.3 531.6 641.8"/>
+<path
+  id="mouth"
+  fill="none"
+  stroke="#000000"
+  stroke-width="24"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 552.6 626.1 C 552.6 626.1 556.7 630.7 565.2 636.8 C 587.3 652.5 639.2 678.3 727 661 C 732.1 659.2 761 651.5 770.2 648.5"/>
+<path
+  id="right-eyelash-1"
+  fill="none"
+  stroke="#000000"
+  stroke-width="12"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 853.5 369 C 853.5 369 875.1 380.8 896.6 364"/>
+<path
+  id="right-eyeball"
+  fill="#000000"
+  fill-rule="evenodd"
+  stroke="#000000"
+  stroke-width="7.663237"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 807.6 359 C 833.7 356.2 852.3 407.4 820.9 417.5 C 811.4 420.5 790.2 425.8 780.2 398.7 C 774.3 382.7 793.1 360.6 807.6 359 Z"/>
+<path
+  id="nose"
+  fill="none"
+  stroke="#000000"
+  stroke-width="24"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  d="M 689.7 393.7 C 689.7 393.7 678 470.5 725.1 505.4 C 772.3 540.4 713.1 564.5 708.8 555.6"/>
+</svg>
