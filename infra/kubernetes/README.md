@@ -14,6 +14,16 @@ In `/boot/firmware/config.txt`, `kernel=kernel_2712.img` selects the Pi 5
 kernel with 16 KiB pages. The previous `kernel8.img` worked around a jemalloc
 page size issue, but its 39-bit address space prevented Envoy from starting.
 
+## Leader election
+
+K3s and its controllers use a 60-second renewal deadline and a 90-second
+lease. This gives them time to renew during microSD write stalls.
+
+The [systemd drop-in](rpi5-00/30-leader-election.conf) lives under
+`/etc/systemd/system/k3s.service.d/`. The
+[K3s config drop-in](rpi5-00/30-leader-election.yaml) lives under
+`/etc/rancher/k3s/config.yaml.d/`.
+
 ## DNS
 
 K3s uses the [router’s IPv4 resolver](rpi5-00/resolv.conf) through the

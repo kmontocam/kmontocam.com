@@ -1,0 +1,9 @@
+kube-controller-manager-arg+:
+  - leader-elect-renew-deadline=60s
+  - leader-elect-lease-duration=90s
+kube-scheduler-arg+:
+  - leader-elect-renew-deadline=60s
+  - leader-elect-lease-duration=90s
+kube-cloud-controller-manager-arg+:
+  - leader-elect-renew-deadline=60s
+  - leader-elect-lease-duration=90s
