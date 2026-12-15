@@ -1,0 +1,13 @@
+[Unit]
+Description=Grafana listener on the K3s pod network
+DefaultDependencies=no
+After=k3s.service
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Socket]
+ListenStream=0.0.0.0:13001
+BindToDevice=cni0
+
+[Install]
+WantedBy=multi-user.target

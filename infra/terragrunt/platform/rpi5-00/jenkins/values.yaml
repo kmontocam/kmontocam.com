@@ -31,11 +31,11 @@ controller:
   JCasC:
     defaultConfig: true
   disableRememberMe: true
-  jenkinsUrl: https://devops.kmontocam.com/
+  jenkinsUrl: https://jenkins.kmontocam.com/
   httpRoute:
     enabled: true
     hostnames:
-      - devops.kmontocam.com
+      - jenkins.kmontocam.com
     parentRefs:
       - name: private
         namespace: istio-ingress

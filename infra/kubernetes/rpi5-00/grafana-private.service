@@ -1,0 +1,9 @@
+[Unit]
+Description=Forward the K3s Grafana listener to loopback
+Requires=grafana-private.socket
+
+[Service]
+ExecStart=/lib/systemd/systemd-socket-proxyd --exit-idle-time=10m 127.0.0.1:3000
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
