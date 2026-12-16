@@ -1,5 +1,5 @@
 module "origin" {
-  source = "../../../modules/kubernetes/external-service"
+  source = "../../../modules/kubernetes/k8ssvc"
 
   service = var.service
   dns = {
@@ -9,7 +9,7 @@ module "origin" {
 }
 
 module "access" {
-  source = "../../../modules/cloudflare/private-application"
+  source = "../../../modules/cloudflare/cfzac"
 
   account_id = var.account_id
   access     = var.access
