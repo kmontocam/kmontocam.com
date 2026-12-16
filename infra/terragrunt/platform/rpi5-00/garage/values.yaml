@@ -1,0 +1,51 @@
+garage:
+  singleNode: true
+  noClusterRole: true
+  kubernetesSkipCrd: true
+  garageTomlString: |
+    metadata_dir = "/mnt/meta"
+    data_dir = "/mnt/data"
+    db_engine = "sqlite"
+    replication_factor = 1
+
+    rpc_bind_addr = "127.0.0.1:3901"
+    rpc_public_addr = "127.0.0.1:3901"
+    rpc_secret = "__RPC_SECRET_REPLACE__"
+
+    [s3_api]
+    api_bind_addr = "[::]:3900"
+    s3_region = "garage"
+
+persistence:
+  meta:
+    storageClass: local-path
+    size: 128Mi
+  data:
+    storageClass: local-path
+    size: 8Gi
+
+image:
+  repository: dxflrs/garage
+
+nodeSelector:
+  kubernetes.io/arch: arm64
+
+readinessProbe:
+  exec:
+    command: ["/garage", "status"]
+  periodSeconds: 10
+  timeoutSeconds: 4
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+  readOnlyRootFilesystem: true
