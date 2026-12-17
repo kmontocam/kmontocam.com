@@ -17,7 +17,8 @@ inputs = {
   pgmq_image      = "ghcr.io/pgmq/pg18-pgmq:v1.13.2@sha256:b13bdbe173273d10001549ac711e8fff81e503b5987c96066e055471f21b2440"
   storage_size    = "2Gi"
 
-  database_roles = local.projects.database_roles
+  database_monitoring_queries = try(local.projects.database_monitoring_queries, {})
+  database_roles              = local.projects.database_roles
 }
 
 generate "helm" {

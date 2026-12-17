@@ -15,6 +15,14 @@ resource "kubectl_manifest" "cnpg" {
         storageClass = "local-path"
         size         = var.storage_size
       }
+      monitoring = length(var.database_monitoring_queries) == 0 ? null : {
+        customQueriesConfigMap = concat(
+          [{ name = "cnpg-default-monitoring", key = "queries" }],
+          [for config_map in kubectl_manifest.monitoring_query :
+            { name = config_map.name, key = "queries" }
+          ]
+        )
+      }
       postgresql = {
         extensions = [{
           name                   = "pgmq"
