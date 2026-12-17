@@ -5,3 +5,4 @@ tls_server_config:
   client_auth_type: RequireAndVerifyClientCert
   client_allowed_sans:
     - grafana.monitoring.svc.cluster.local
+    - kiali.monitoring.svc.cluster.local
