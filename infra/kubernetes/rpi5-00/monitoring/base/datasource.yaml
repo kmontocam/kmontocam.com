@@ -15,3 +15,9 @@ datasources:
       tlsCACert: $PROMETHEUS_CA_CERT
       tlsClientCert: $PROMETHEUS_CLIENT_CERT
       tlsClientKey: $PROMETHEUS_CLIENT_KEY
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: http://tempo.monitoring.svc.cluster.local:3200
+    editable: false

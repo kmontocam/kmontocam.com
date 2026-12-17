@@ -20,3 +20,9 @@ kubectl --context rpi5-k3s-cluster apply --server-side --field-manager=pi-monito
 If the diff reports a field ownership conflict, review the override with `--force-conflicts` on the diff command. Add the flag to the apply command only after reviewing the override.
 
 In Grafana Explore, `up{job="beyla"}` should return `1` for each Beyla target. If the last project removes Beyla, apply the base and delete the remaining Beyla DaemonSet and Service.
+
+## Traces
+
+Send OTLP HTTP traces to `http://tempo.monitoring.svc.cluster.local:4318/v1/traces`. Add the `observability.kmontocam.com/otlp-client: "true"` label to the sending pod template. Tempo is reachable only inside the cluster. Its query port accepts traffic from Grafana.
+
+Select **Tempo** in Grafana Explore to search for traces. Tempo stores traces on the Pi's local volume and retains blocks for 72 hours.
