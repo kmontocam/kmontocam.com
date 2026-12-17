@@ -84,13 +84,23 @@ resource "helm_release" "kiali" {
   atomic     = true
 
   values = [yamlencode({
-    auth = { strategy = "token" }
+    auth = {
+      strategy = "openid"
+      openid = {
+        client_id      = var.oidc.client_id
+        issuer_uri     = var.oidc.issuer_uri
+        disable_rbac   = true
+        username_claim = "email"
+      }
+    }
     server = {
       web_root   = "/"
       web_schema = "https"
+      web_port   = "443"
       web_fqdn   = var.private_gateway.hostname
     }
     deployment = {
+      secret_name         = var.oidc.secret_name
       view_only_mode      = true
       cluster_wide_access = false
       network_policy      = { enabled = false }
