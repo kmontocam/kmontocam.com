@@ -28,6 +28,16 @@ variable "namespace" {
   nullable    = false
 }
 
+variable "oidc" {
+  description = "OpenID Connect client settings and the Secret mounted by Kiali."
+  type = object({
+    client_id   = string
+    issuer_uri  = string
+    secret_name = string
+  })
+  nullable = false
+}
+
 variable "private_gateway" {
   description = "Private gateway listener for the Kiali console."
   type = object({

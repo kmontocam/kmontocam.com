@@ -10,12 +10,21 @@ dependencies {
   paths = ["../cert-manager", "../istio-system", "../private-gateway"]
 }
 
+dependency "oidc" {
+  config_path = "../kiali-oidc"
+}
+
 inputs = {
   chart_version        = "2.35.0"
   namespace            = "monitoring"
   discovery_namespaces = ["istio-system", "istio-ingress", "cnpg-system", "namitia", "namitia-tools"]
   prometheus_issuer    = "prometheus-ca"
   prometheus_url       = "https://prometheus.monitoring.svc.cluster.local:9090"
+  oidc = {
+    client_id   = dependency.oidc.outputs.client_id
+    issuer_uri  = dependency.oidc.outputs.issuer_uri
+    secret_name = dependency.oidc.outputs.secret_name
+  }
   private_gateway = {
     hostname  = "kiali.kmontocam.com"
     listener  = "kiali"
