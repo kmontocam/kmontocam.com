@@ -6,6 +6,8 @@ Open [Grafana](https://grafana.kmontocam.com/) over personal WARP. The Pi and k3
 
 Set `overlay` to the project overlay for app metrics or to `infra/kubernetes/rpi5-00/monitoring/base` for host monitoring alone. The project overlay adds its dashboards and discovery rules.
 
+App overlays require Kustomize 5.8 or newer. Check `kubectl version --client` for the bundled version.
+
 Before deploying Beyla, check for `/sys/kernel/btf/vmlinux` on the Pi. [Raspberry Pi BTF guide](https://kmontocam.com/notes/raspberry-pi-btf/)
 
 ```sh
