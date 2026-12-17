@@ -24,11 +24,17 @@ resource "kubectl_manifest" "cnpg" {
         )
       }
       postgresql = {
-        extensions = [{
-          name                   = "pgmq"
-          image                  = { reference = var.pgmq_image }
-          extension_control_path = ["usr/share/postgresql/18"]
-        }]
+        extensions = [
+          {
+            name                   = "pgmq"
+            image                  = { reference = var.pgmq_image }
+            extension_control_path = ["usr/share/postgresql/18"]
+          },
+          {
+            name  = "pgvector"
+            image = { reference = var.pgvector_image }
+          },
+        ]
         pg_hba = concat(
           [for database, roles in var.database_roles :
             "host ${database} ${join(",", roles)} all scram-sha-256"

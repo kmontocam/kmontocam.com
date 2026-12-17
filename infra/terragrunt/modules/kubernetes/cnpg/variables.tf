@@ -37,6 +37,11 @@ variable "pgmq_image" {
   type        = string
 }
 
+variable "pgvector_image" {
+  description = "pgvector extension image for PostgreSQL 18."
+  type        = string
+}
+
 variable "postgres_image" {
   description = "CloudNativePG PostgreSQL image."
   type        = string
