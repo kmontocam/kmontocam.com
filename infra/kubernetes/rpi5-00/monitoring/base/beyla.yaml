@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: beyla
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: beyla
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: beyla
+    spec:
+      # The API image runs on ARM64. Beyla uses the node PID namespace to find it.
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: arm64
+      hostPID: true
+      automountServiceAccountToken: false
+      containers:
+        - name: beyla
+          image: docker.io/grafana/beyla:3.32.0
+          env:
+            - name: BEYLA_CONFIG_PATH
+              value: /config/beyla-config.yml
+          ports:
+            - name: metrics
+              containerPort: 8999
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+          resources:
+            requests:
+              cpu: 25m
+              memory: 96Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+              add:
+                - BPF
+                - CHECKPOINT_RESTORE
+                - DAC_READ_SEARCH
+                - NET_RAW
+                - PERFMON
+                - SYS_PTRACE
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: beyla-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: beyla
+  namespace: monitoring
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: beyla
+  ports:
+    - name: metrics
+      port: 8999
+      targetPort: metrics

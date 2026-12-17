@@ -1,0 +1,17 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: https://prometheus.monitoring.svc.cluster.local:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 30s
+      tlsAuth: true
+      tlsAuthWithCACert: true
+    secureJsonData:
+      tlsCACert: $PROMETHEUS_CA_CERT
+      tlsClientCert: $PROMETHEUS_CLIENT_CERT
+      tlsClientKey: $PROMETHEUS_CLIENT_KEY

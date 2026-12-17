@@ -1,0 +1,125 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: grafana
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: grafana
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 472
+        runAsGroup: 472
+        fsGroup: 472
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: grafana
+          image: docker.io/grafana/grafana:13.4.0
+          env:
+            - name: PROMETHEUS_CA_CERT
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-prometheus-client-tls
+                  key: ca.crt
+            - name: PROMETHEUS_CLIENT_CERT
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-prometheus-client-tls
+                  key: tls.crt
+            - name: PROMETHEUS_CLIENT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-prometheus-client-tls
+                  key: tls.key
+            - name: GF_AUTH_ANONYMOUS_ENABLED
+              value: "true"
+            - name: GF_AUTH_ANONYMOUS_ORG_ROLE
+              value: Viewer
+            - name: GF_AUTH_DISABLE_LOGIN_FORM
+              value: "true"
+            - name: GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION
+              value: "true"
+            - name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH
+              value: /var/lib/grafana/dashboards/pi-k3s.json
+            - name: GF_ANALYTICS_REPORTING_ENABLED
+              value: "false"
+            - name: GF_ANALYTICS_CHECK_FOR_UPDATES
+              value: "false"
+            - name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES
+              value: "false"
+            - name: GF_PLUGINS_PREINSTALL_DISABLED
+              value: "true"
+            - name: GF_LOG_LEVEL
+              value: warn
+          ports:
+            - name: grafana
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: grafana
+          livenessProbe:
+            # Grafana reads its provisioned certificates from the environment at startup.
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  test "$(cat /etc/grafana/prometheus-tls/ca.crt)" = "$(printf %s "$PROMETHEUS_CA_CERT")"
+                  test "$(cat /etc/grafana/prometheus-tls/tls.crt)" = "$(printf %s "$PROMETHEUS_CLIENT_CERT")"
+                  test "$(cat /etc/grafana/prometheus-tls/tls.key)" = "$(printf %s "$PROMETHEUS_CLIENT_KEY")"
+            periodSeconds: 60
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: grafana-data
+              mountPath: /var/lib/grafana
+            - name: config
+              mountPath: /etc/grafana/provisioning/datasources/prometheus.yaml
+              subPath: datasource.yaml
+              readOnly: true
+            - name: config
+              mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
+              subPath: dashboards.yaml
+              readOnly: true
+            - name: dashboards
+              mountPath: /var/lib/grafana/dashboards
+              readOnly: true
+            - name: prometheus-client-tls
+              mountPath: /etc/grafana/prometheus-tls
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: grafana-config
+        - name: dashboards
+          configMap:
+            name: grafana-dashboards
+        - name: grafana-data
+          emptyDir:
+            medium: Memory
+            sizeLimit: 32Mi
+        - name: prometheus-client-tls
+          secret:
+            secretName: grafana-prometheus-client-tls
+            defaultMode: 0440
