@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - access.yaml
+  - deployment.yaml
+  - prometheus-tls.yaml
+  - prometheus-service.yaml
+  - grafana.yaml
+  - private-ingress.yaml
+configMapGenerator:
+  - name: prometheus-config
+    namespace: monitoring
+    files:
+      - prometheus.yml
+      - web.yml=prometheus-web.yml
+  - name: grafana-config
+    namespace: monitoring
+    files:
+      - datasource.yaml
+      - dashboards.yaml=dashboards.json
+  - name: grafana-dashboards
+    namespace: monitoring
+    options:
+      disableNameSuffixHash: true
+    files:
+      - pi-k3s.json
+      - pi-jenkins.json

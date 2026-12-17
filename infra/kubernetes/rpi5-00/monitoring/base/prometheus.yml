@@ -1,0 +1,48 @@
+global:
+  scrape_interval: 30s
+  scrape_timeout: 5s
+
+scrape_configs:
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["127.0.0.1:9100"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: node_cpu_seconds_total|node_thermal_zone_temp|node_memory_(MemTotal|MemAvailable|SwapTotal|SwapFree)_bytes|node_filesystem_(size|free|avail)_bytes|node_disk_((read|written)_bytes_total|(reads|writes)_completed_total|(read|write)_time_seconds_total)
+        action: keep
+
+  - job_name: etcd
+    static_configs:
+      - targets: ["127.0.0.1:2381"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: etcd_disk_(wal_fsync_duration_seconds_(bucket|count)|backend_commit_duration_seconds_bucket)
+        action: keep
+
+  - job_name: kubelet
+    scheme: https
+    metrics_path: /metrics/cadvisor
+    static_configs:
+      - targets: ["127.0.0.1:10250"]
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: container_cpu_usage_seconds_total|container_memory_working_set_bytes
+        action: keep
+      - source_labels: [namespace, pod, container]
+        regex: "[^;]+;[^;]+;[^;]+"
+        action: keep
+      - source_labels: [container]
+        regex: POD
+        action: drop
+
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets: ["127.0.0.1:18081"]
+    metric_relabel_configs:
+      - source_labels: [__name__, namespace, pod, phase]
+        regex: kube_pod_container_status_restarts_total;cnpg-system;cnpg-operator-.*;|kube_pod_status_phase;jenkins;.+-release-.+;Running
+        action: keep

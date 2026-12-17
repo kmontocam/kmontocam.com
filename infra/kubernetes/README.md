@@ -52,7 +52,6 @@ doesn't enforce volume sizes. A growing volume can exhaust space for etcd.
 | --- | ---: |
 | PostgreSQL data and WAL | 2 GiB |
 | Garage | 8 GiB |
-| Prometheus | 1 GiB |
 | Jenkins | 1 GiB |
 
 The [kubelet](rpi5-00/kubelet.conf) removes unused images and rotates

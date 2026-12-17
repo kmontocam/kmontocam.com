@@ -10,7 +10,8 @@ Cloudflare WARP carries private requests to the cluster through a tunnel.
 The [Istio Gateway](kubernetes/istio/README.md) terminates HTTPS.
 Each project owns the route that selects its backend Service. The [Cloudflare configuration](terragrunt/cloudflare/README.md) defines the personal WARP organization and shared tunnel.
 
-[Grafana](https://grafana.kmontocam.com/) uses the same private WARP ingress.
+[Grafana](https://grafana.kmontocam.com/) uses the same private WARP ingress. The
+[monitoring stack](kubernetes/rpi5-00/monitoring) runs Grafana, Prometheus, and Beyla.
 Its HTTPRoute points to a ClusterIP Service on the pod network. The Gateway's
 cert-manager issuer uses the
 `kmontocam-cert-manager-dns` Secret in `istio-ingress`. Its `api-token` key

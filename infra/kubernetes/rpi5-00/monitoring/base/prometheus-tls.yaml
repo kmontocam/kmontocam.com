@@ -1,0 +1,61 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: prometheus-ca-bootstrap
+  namespace: monitoring
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: prometheus-ca
+  namespace: monitoring
+spec:
+  secretName: prometheus-ca
+  commonName: monitoring-prometheus-ca
+  isCA: true
+  duration: 43800h
+  privateKey:
+    rotationPolicy: Never
+  issuerRef:
+    name: prometheus-ca-bootstrap
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: prometheus-ca
+  namespace: monitoring
+spec:
+  ca:
+    secretName: prometheus-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: prometheus-server
+  namespace: monitoring
+spec:
+  secretName: prometheus-server-tls
+  dnsNames:
+    - prometheus.monitoring.svc.cluster.local
+  usages:
+    - digital signature
+    - server auth
+  issuerRef:
+    name: prometheus-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: grafana-prometheus-client
+  namespace: monitoring
+spec:
+  secretName: grafana-prometheus-client-tls
+  dnsNames:
+    - grafana.monitoring.svc.cluster.local
+  usages:
+    - digital signature
+    - client auth
+  issuerRef:
+    name: prometheus-ca
