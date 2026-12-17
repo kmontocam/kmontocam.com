@@ -10,6 +10,12 @@ variable "operator_values" {
   nullable    = false
 }
 
+variable "database_monitoring_queries" {
+  description = "CloudNativePG monitoring query YAML keyed by ConfigMap name."
+  type        = map(string)
+  default     = {}
+}
+
 variable "database_roles" {
   description = "PostgreSQL logins allowed over the network for each database."
   type        = map(list(string))
