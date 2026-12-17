@@ -29,11 +29,15 @@ Select **Tempo** in Grafana Explore to search for traces. Tempo stores traces on
 
 ## Kiali
 
+Open [Kiali](https://kiali.kmontocam.com/) over personal WARP.
+
 Reconcile the monitoring overlay, then apply the
 [Pi Kiali unit](../../../terragrunt/platform/rpi5-00/kiali) with Terragrunt.
 The unit installs Kiali and issues its Prometheus client certificate.
 Create the namespaces listed in the unit before applying it.
 
 ```sh
+terragrunt apply --working-dir infra/terragrunt/platform/rpi5-00/private-gateway
 terragrunt apply --working-dir infra/terragrunt/platform/rpi5-00/kiali
+terragrunt apply --working-dir infra/terragrunt/platform/rpi5-00/kiali-cloudflare
 ```

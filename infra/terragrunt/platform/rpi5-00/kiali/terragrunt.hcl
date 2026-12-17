@@ -7,7 +7,7 @@ terraform {
 }
 
 dependencies {
-  paths = ["../cert-manager", "../istio-system"]
+  paths = ["../cert-manager", "../istio-system", "../private-gateway"]
 }
 
 inputs = {
@@ -16,6 +16,12 @@ inputs = {
   discovery_namespaces = ["istio-system", "istio-ingress", "cnpg-system", "namitia", "namitia-tools"]
   prometheus_issuer    = "prometheus-ca"
   prometheus_url       = "https://prometheus.monitoring.svc.cluster.local:9090"
+  private_gateway = {
+    hostname  = "kiali.kmontocam.com"
+    listener  = "kiali"
+    name      = "private"
+    namespace = "istio-ingress"
+  }
   graph_hide_options = [{
     description = "Hide Namitia tools"
     expression  = "namespace = namitia-tools"

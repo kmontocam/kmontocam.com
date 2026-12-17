@@ -42,6 +42,39 @@ resource "kubectl_manifest" "prometheus_client" {
   }
 }
 
+resource "kubectl_manifest" "console_ingress" {
+  server_side_apply = true
+
+  yaml_body = yamlencode({
+    apiVersion = "networking.k8s.io/v1"
+    kind       = "NetworkPolicy"
+    metadata = {
+      name      = "${local.name}-private-gateway"
+      namespace = data.kubectl_manifest.namespace[var.namespace].name
+    }
+    spec = {
+      podSelector = {
+        matchLabels = {
+          "app.kubernetes.io/name"     = local.name
+          "app.kubernetes.io/instance" = local.name
+        }
+      }
+      policyTypes = ["Ingress"]
+      ingress = [{
+        from = [{
+          namespaceSelector = {
+            matchLabels = { "kubernetes.io/metadata.name" = var.private_gateway.namespace }
+          }
+          podSelector = {
+            matchLabels = { "gateway.networking.k8s.io/gateway-name" = var.private_gateway.name }
+          }
+        }]
+        ports = [{ protocol = "TCP", port = 20001 }]
+      }]
+    }
+  })
+}
+
 resource "helm_release" "kiali" {
   name       = local.name
   namespace  = data.kubectl_manifest.namespace[var.namespace].name
@@ -52,9 +85,15 @@ resource "helm_release" "kiali" {
 
   values = [yamlencode({
     auth = { strategy = "token" }
+    server = {
+      web_root   = "/"
+      web_schema = "https"
+      web_fqdn   = var.private_gateway.hostname
+    }
     deployment = {
       view_only_mode      = true
       cluster_wide_access = false
+      network_policy      = { enabled = false }
       discovery_selectors = {
         default = [{
           matchExpressions = [{
@@ -93,5 +132,28 @@ resource "helm_release" "kiali" {
     }
   })]
 
-  depends_on = [kubectl_manifest.prometheus_client]
+  depends_on = [kubectl_manifest.prometheus_client, kubectl_manifest.console_ingress]
+}
+
+
+resource "kubectl_manifest" "console_route" {
+  server_side_apply = true
+
+  yaml_body = yamlencode({
+    apiVersion = "gateway.networking.k8s.io/v1"
+    kind       = "HTTPRoute"
+    metadata = {
+      name      = helm_release.kiali.name
+      namespace = helm_release.kiali.namespace
+    }
+    spec = {
+      hostnames = [var.private_gateway.hostname]
+      parentRefs = [{
+        name        = var.private_gateway.name
+        namespace   = var.private_gateway.namespace
+        sectionName = var.private_gateway.listener
+      }]
+      rules = [{ backendRefs = [{ name = helm_release.kiali.name, port = 20001 }] }]
+    }
+  })
 }

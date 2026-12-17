@@ -16,7 +16,7 @@ locals {
 
 inputs = {
   certificate = {
-    dns_names    = ["grafana.kmontocam.com", "jenkins.kmontocam.com"]
+    dns_names    = ["grafana.kmontocam.com", "jenkins.kmontocam.com", "kiali.kmontocam.com"]
     dns_zone     = "kmontocam.com"
     secret_name  = "private-services-kmontocam-com-tls"
     token_secret = "kmontocam-cert-manager-dns"
@@ -31,6 +31,11 @@ inputs = {
     jenkins = {
       hostname        = "jenkins.kmontocam.com"
       namespace       = "jenkins"
+      tls_secret_name = "private-services-kmontocam-com-tls"
+    }
+    kiali = {
+      hostname        = "kiali.kmontocam.com"
+      namespace       = "monitoring"
       tls_secret_name = "private-services-kmontocam-com-tls"
     }
   })

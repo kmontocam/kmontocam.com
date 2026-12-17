@@ -28,6 +28,17 @@ variable "namespace" {
   nullable    = false
 }
 
+variable "private_gateway" {
+  description = "Private gateway listener for the Kiali console."
+  type = object({
+    hostname  = string
+    listener  = string
+    name      = string
+    namespace = string
+  })
+  nullable = false
+}
+
 variable "prometheus_issuer" {
   description = "Namespaced cert-manager Issuer that signs Prometheus client certificates."
   type        = string
