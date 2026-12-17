@@ -7,7 +7,12 @@ resources:
   - prometheus-service.yaml
   - grafana.yaml
   - private-ingress.yaml
+  - tempo.yaml
 configMapGenerator:
+  - name: tempo-config
+    namespace: monitoring
+    files:
+      - tempo.yml
   - name: prometheus-config
     namespace: monitoring
     files:
