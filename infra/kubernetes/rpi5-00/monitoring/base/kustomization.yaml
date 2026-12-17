@@ -17,7 +17,7 @@ configMapGenerator:
     namespace: monitoring
     files:
       - datasource.yaml
-      - dashboards.yaml=dashboards.json
+      - dashboards.yaml
   - name: grafana-dashboards
     namespace: monitoring
     options:

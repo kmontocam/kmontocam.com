@@ -54,6 +54,8 @@ doesn't enforce volume sizes. A growing volume can exhaust space for etcd.
 | Garage | 8 GiB |
 | Jenkins | 1 GiB |
 
+Prometheus stores its short-lived history in RAM. [Pi monitoring](rpi5-00/monitoring)
+
 The [kubelet](rpi5-00/kubelet.conf) removes unused images and rotates
 container logs. [Journald](rpi5-00/journald.conf) limits how much space
 the system journal can use.

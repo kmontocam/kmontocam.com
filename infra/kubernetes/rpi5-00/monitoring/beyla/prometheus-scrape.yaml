@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitoring
+  namespace: monitoring
+spec:
+  template:
+    spec:
+      containers:
+        - name: prometheus
+          volumeMounts:
+            - name: beyla-scrape
+              mountPath: /etc/prometheus/scrape.d
+              readOnly: true
+      volumes:
+        - name: beyla-scrape
+          configMap:
+            name: beyla-scrape-config

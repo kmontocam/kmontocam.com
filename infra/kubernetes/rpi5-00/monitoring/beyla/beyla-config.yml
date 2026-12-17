@@ -1,0 +1,28 @@
+enforce_sys_caps: true
+attributes:
+  kubernetes:
+    enable: false
+  select:
+    http_client_request_duration:
+      include:
+      - service.name
+      - service.namespace
+      - server.address
+    db_client_operation_duration:
+      include:
+      - service.name
+      - service.namespace
+      - server.address
+discovery:
+  exclude_otel_instrumented_services: false
+  instrument: []
+prometheus_export:
+  port: 8999
+  features:
+  - application
+  instrumentations:
+  - http
+  - sql
+  ttl: 24h
+routes:
+  unmatched: wildcard
