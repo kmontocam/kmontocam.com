@@ -2,6 +2,7 @@
   "bracketSameLine": false,
   "embeddedLanguageFormatting": "auto",
   "htmlWhitespaceSensitivity": "css",
+  "plugins": ["prettier-plugin-svelte"],
   "printWidth": 100,
   "semi": true,
   "singleQuote": true,
